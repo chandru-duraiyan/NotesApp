@@ -5,24 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Notes</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0C5398" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+
+  <!-- ── Splash screen (plays on every load) ── -->
+  <div id="splashScreen" class="splash-screen">
+    <svg class="splash-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="88" height="88">
+      <polygon class="splash-bar splash-bar--1" points="14,8 36,8 36,92 14,92" fill="#0C5398"></polygon>
+      <polygon class="splash-bar splash-bar--3" points="14,8 25,8 75,92 64,92" fill="#08386A"></polygon>
+      <polygon class="splash-bar splash-bar--4" points="25,8 36,8 86,92 75,92" fill="#2E71B3"></polygon>
+      <polygon class="splash-bar splash-bar--2" points="64,8 86,8 86,92 64,92" fill="#0C5398"></polygon>
+    </svg>
+    <span class="splash-word">Notes</span>
+  </div>
 
   <!-- ── Sidebar ───────────────────────────── -->
   <aside class="sidebar">
 
     <div class="sidebar-top">
       <div class="logo" id="logoBtn" style="cursor:pointer" title="Notes">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="16" y1="13" x2="8" y2="13"/>
-          <line x1="16" y1="17" x2="8" y2="17"/>
-          <polyline points="10 9 9 9 8 9"/>
-        </svg>
+        <img src="favicon.svg" width="22" height="22" alt="" class="logo-icon" />
         <span class="logo-text">Notes</span>
       </div>
 
@@ -61,27 +71,44 @@
 
     <!-- ── Notes section ───────────────────── -->
     <div id="notesSection">
-      <div class="search-wrap">
-        <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search…" autocomplete="off" />
-        <button class="search-clear hidden" id="searchClear">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+
+      <!-- Quick nav -->
+      <nav class="quick-nav" id="quickNav">
+        <button class="qnav-item" data-quick="starred">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Starred</span>
+          <span class="qnav-count" id="countStarred">0</span>
         </button>
+        <button class="qnav-item" data-quick="archive">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><line x1="10" y1="13" x2="14" y2="13"/></svg>
+          <span>Archive</span>
+          <span class="qnav-count" id="countArchive">0</span>
+        </button>
+        <button class="qnav-item" data-quick="trash">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <span>Trash</span>
+          <span class="qnav-count" id="countTrash">0</span>
+        </button>
+        <button class="qnav-item" id="btnNotifications">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Notifications</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Pinned folders -->
+      <div class="sidebar-block">
+        <div class="sidebar-block-head"><span>Pinned</span></div>
+        <div class="folder-tree" id="folderTree"></div>
       </div>
 
-      <div class="notes-count" id="notesCount"></div>
+      <div class="sidebar-divider"></div>
 
-      <div class="notes-list" id="notesList">
-        <div class="empty-state">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <p>No notes yet</p>
-          <span>Press <kbd>⌘N</kbd> to create one</span>
-        </div>
+      <!-- Recent notes -->
+      <div class="sidebar-block sidebar-block--grow">
+        <div class="sidebar-block-head"><span>Recent Notes</span></div>
+        <div class="recent-list" id="recentList"></div>
       </div>
     </div>
 
@@ -98,35 +125,75 @@
   <!-- Notes area ──────────────────────────── -->
   <div id="notesArea">
 
-    <!-- Welcome -->
-    <div class="welcome" id="welcomeScreen">
-      <div class="welcome-inner">
-        <div class="welcome-icon">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
-          </svg>
+    <!-- Home dashboard -->
+    <div class="notes-home" id="notesHome">
+      <div class="home-header">
+        <div>
+          <div class="home-greeting" id="homeGreeting">Hello 👋</div>
+          <div class="home-context" id="homeContext">All your notes, organized.</div>
         </div>
-        <h2>Your space to think</h2>
-        <p>Select a note or start fresh.</p>
-        <button class="btn-primary" id="btnCreate">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          New note
+        <div class="home-header-actions">
+          <button class="btn-select" id="btnSelect">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="16" height="16" rx="2"/><polyline points="9 11 11 13 15 9"/></svg>
+            Select
+          </button>
+          <div class="view-toggle" id="viewToggle">
+            <button class="view-toggle-btn active" data-vmode="card" title="Card view">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+            </button>
+            <button class="view-toggle-btn" data-vmode="list" title="List view">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/>
+                <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/>
+                <circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/>
+                <circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+          </div>
+          <button class="btn-new-folder" id="btnNewFolderMain">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+            New folder
+          </button>
+          <button class="btn-primary" id="btnCreate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            New note
+          </button>
+        </div>
+      </div>
+
+      <div class="home-search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="homeSearchInput" placeholder="Search notes…" autocomplete="off" />
+        <button class="search-clear hidden" id="homeSearchClear">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
+
+      <div class="home-sections" id="homeSections"></div>
     </div>
 
     <!-- Editor -->
     <div class="editor hidden" id="editor">
       <!-- Top bar: title + save + delete -->
       <div class="editor-bar">
+        <button class="icon-btn" id="btnBackHome" title="Back to notes">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
         <input type="text" id="noteTitle" class="note-title-bar" placeholder="Untitled" maxlength="120" />
         <div class="bar-right">
           <span class="save-badge" id="saveStatus"></span>
-          <button class="icon-btn icon-btn--danger" id="btnDelete" title="Delete note">
+          <button class="icon-btn" id="btnEditorStar" title="Star note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button class="icon-btn" id="btnEditorMenu" title="Organize note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="icon-btn icon-btn--danger" id="btnDelete" title="Move to Trash">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="3 6 5 6 21 6"/>
               <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
@@ -247,91 +314,32 @@
             <p class="tracker-subtitle">Stay organized with tasks, your way.</p>
           </div>
         </div>
+        <div class="tracker-stats" id="trackerStats"></div>
       </div>
 
-      <!-- Tabs + toolbar -->
-      <div class="tracker-tabs-bar">
-        <div class="tracker-tabs" id="trackerTabs">
-          <button class="tracker-tab active" data-tab="all">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77l-6.18 3.23L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            All Tasks
-          </button>
-          <button class="tracker-tab" data-tab="status">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg>
-            By Status
-          </button>
-          <button class="tracker-tab" data-tab="mine">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            My Tasks
-          </button>
-        </div>
-        <div class="tracker-toolbar">
-          <button class="tbar-icon-btn" id="btnTaskSearch" title="Search tasks">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </button>
-          <div class="tbar-divider"></div>
+      <!-- Toolbar -->
+      <div class="tracker-toolbar-row">
+        <button class="tbar-filter-btn" id="btnAssigneeFilter">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span id="assigneeFilterLabel">All assignees</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div class="tracker-toolbar-right">
+          <div class="task-search-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="taskSearchInput" placeholder="Search tasks…" autocomplete="off" />
+          </div>
           <button class="btn-new-task" id="btnNewTask">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            New
+            New task
           </button>
         </div>
       </div>
 
-      <!-- Search bar (toggled) -->
-      <div class="task-search-bar hidden" id="taskSearchBar">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="taskSearchInput" placeholder="Search tasks…" autocomplete="off" />
-        <button id="btnTaskSearchClose">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <!-- Table -->
-      <div class="tracker-table-wrap">
-        <table class="tracker-table">
-          <thead>
-            <tr>
-              <th class="th-title">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
-                Task name
-              </th>
-              <th class="th-status">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                Status
-              </th>
-              <th class="th-assignee">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                Assignee
-              </th>
-              <th class="th-date">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                Due date
-              </th>
-              <th class="th-priority">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
-                Priority
-              </th>
-              <th class="th-type">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                Task type
-              </th>
-              <th class="th-desc">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="15" y2="18"/></svg>
-                Description
-              </th>
-              <th class="th-effort">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Effort level
-              </th>
-              <th class="th-actions"></th>
-            </tr>
-          </thead>
-          <tbody id="taskTableBody"></tbody>
-        </table>
-        <button class="add-task-row" id="btnAddTaskRow">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          New task
-        </button>
+      <!-- Board -->
+      <div class="tracker-board-wrap">
+        <div class="tracker-board" id="taskBoard"></div>
       </div>
 
     </div>
@@ -351,6 +359,12 @@
     </div>
 
     <div class="panel-body">
+
+      <!-- Display name -->
+      <section class="setting-section">
+        <h3>Your Name</h3>
+        <input type="text" id="displayNameInput" class="name-input" placeholder="What should we call you?" maxlength="40" />
+      </section>
 
       <!-- Theme -->
       <section class="setting-section">
@@ -405,15 +419,25 @@
       <section class="setting-section">
         <h3>Font</h3>
         <div class="font-options" id="fontOptions">
-          <button class="font-card" data-font="sohne">
-            <span class="font-sample" style="font-family:'DM Sans',sans-serif;font-weight:300">Aa</span>
-            <span class="font-name">Söhne Buch</span>
-            <span class="font-desc">ChatGPT UI · approx.</span>
-          </button>
           <button class="font-card active" data-font="inter">
             <span class="font-sample" style="font-family:'Inter',sans-serif">Aa</span>
             <span class="font-name">Inter</span>
             <span class="font-desc">Clean sans-serif</span>
+          </button>
+          <button class="font-card" data-font="manrope">
+            <span class="font-sample" style="font-family:'Manrope',sans-serif;font-weight:600">Aa</span>
+            <span class="font-name">Manrope</span>
+            <span class="font-desc">Modern & minimal</span>
+          </button>
+          <button class="font-card" data-font="jakarta">
+            <span class="font-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600">Aa</span>
+            <span class="font-name">Plus Jakarta</span>
+            <span class="font-desc">Geometric sans</span>
+          </button>
+          <button class="font-card" data-font="sohne">
+            <span class="font-sample" style="font-family:'DM Sans',sans-serif;font-weight:300">Aa</span>
+            <span class="font-name">Söhne Buch</span>
+            <span class="font-desc">ChatGPT UI · approx.</span>
           </button>
           <button class="font-card" data-font="lora">
             <span class="font-sample" style="font-family:'Lora',serif">Aa</span>
@@ -480,7 +504,21 @@
           <button class="accent-dot" data-accent="emerald" style="--a:#10b981" title="Emerald"></button>
           <button class="accent-dot" data-accent="rose"    style="--a:#f43f5e" title="Rose"></button>
           <button class="accent-dot" data-accent="amber"   style="--a:#f59e0b" title="Amber"></button>
+          <label class="accent-dot accent-dot--custom" id="customAccentSwatch" title="Custom color">
+            <input type="color" id="customAccentPicker" value="#6366f1" />
+          </label>
         </div>
+        <div class="custom-accent-hint" id="customAccentHint">Pick any color as your accent</div>
+      </section>
+
+      <!-- Tags & colors -->
+      <section class="setting-section">
+        <h3>Tags &amp; Colors</h3>
+        <div class="tag-manager" id="tagManager"></div>
+        <button class="sidebar-add-row sidebar-add-row--boxed" id="btnAddTag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New tag
+        </button>
       </section>
 
       <!-- Sidebar width -->
@@ -522,11 +560,11 @@
           <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
         </svg>
       </div>
-      <h3>Delete this note?</h3>
-      <p>This can't be undone.</p>
+      <h3 id="deleteModalTitle">Delete this folder?</h3>
+      <p id="deleteModalBody">Notes inside will be unfiled, not deleted.</p>
       <div class="modal-actions">
         <button class="btn-ghost" id="btnCancelDelete">Cancel</button>
-        <button class="btn-danger" id="btnConfirmDelete">Delete</button>
+        <button class="btn-danger" id="btnConfirmDelete">Delete folder</button>
       </div>
     </div>
   </div>

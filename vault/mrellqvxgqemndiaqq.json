@@ -1,0 +1,13 @@
+{
+  "id": "mrellqvxgqemndiaqq",
+  "title": "Queries",
+  "content": "Select * From AccrualTransactionTable Where EntityID = 5472549000146904799<div><br></div><div>Select * From InvoicePaymentTable Where InvoicePaymentID = 5472549000120697660\n</div><div><br></div><div>Select * From CustomerPaymentTable Where PaymentID = </div><div><br></div><div>Select * From InvoiceCommentsTable Where InvoiceID = 5472549000120697660 Order By CreatedTIme\n<br></div><div>Select * From CustomerCommentsTable Where OtherEntityID = 5472549000188010003 Order By CreatedTIme\n<br></div><div>Select * From ActivityLog Where ActivityID Between SAS_BEGIN_RANGE AND SAS_END_RANGE AND CreatedTime Between 1753462490000 AND 1753462499999\n<br></div><div>Select * From GeneralLedger Where GeneralLedgerID = 8932855000000237669</div>",
+  "color": null,
+  "tag": "",
+  "folderId": null,
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-07-10T07:12:26.205Z",
+  "updatedAt": "2026-07-14T05:51:29.636Z"
+}

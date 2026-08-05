@@ -1,0 +1,13 @@
+{
+  "id": "ms2z4alvnsubn298ug",
+  "title": "Customer Refund Fixes",
+  "content": "<ul><li><strike style=\"background-color: transparent; font-family: inherit;\">Online Failed Refund Reinitiate Provision</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Mail, From address issue fix</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Refund Process Type Column Support in Export</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Import Fixes</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Amount Refunded Currency Symbol Issue</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Need to remove 0 amount rows from response of refundable amount API</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Refund Mode Fix in Custom View</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">i18N Fix</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Advance Search Refund Mode Cr fix</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Activity Log Filter Issue Fix</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Exchange Rate Issue Fix</strike></li><li><strike style=\"background-color: transparent; font-family: inherit;\">Need to handle error handling for bulk refunds delete call.</strike></li><li><span style=\"background-color: transparent; font-family: inherit;\"><strike>Issue in old flow payment refund</strike></span></li><li><strike>Need to get stats for customerpayments/(\\d+)/refunds, customerpayments/refunds</strike></li><li><strike>All the reunfds were listed in bulk refunds call</strike></li><li><strike>Issue in export, CN Number and Payment Number</strike></li><li><strike>Issue in async flow : Need to skip the entity asycn row re-addition again</strike></li><li>Mail Intentation Issue Fix</li><li>AuditTrail issue with @yogs</li><li><strike>Import Prefix, Sufix separate changes</strike></li><li>Payment Refund Offline Edit case, dropdown issue</li><li>Failure Case Handling in comments and activity log</li></ul>",
+  "color": null,
+  "tag": "",
+  "folderId": "mre75pftw5bre2aj9el",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-07-27T08:37:14.804Z",
+  "updatedAt": "2026-08-02T13:56:13.550Z"
+}

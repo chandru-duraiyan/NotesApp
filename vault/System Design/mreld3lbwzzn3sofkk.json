@@ -1,0 +1,13 @@
+{
+  "id": "mreld3lbwzzn3sofkk",
+  "title": "System Design",
+  "content": "<div><b>TOPICS</b></div><ul><li>Scalability (Horizontal, Vertical Scaling)</li><li>Availability </li><li>Reliability</li><li>CAP Theorem</li><li>Back of the envelop calculation</li><li>DNS</li><li>Load Balancers</li><li>Databases</li><ul><li>Partioning</li><li>Sharding</li></ul><li>Key value store</li><li>CDN (Caching)</li><ul><li>Stateless</li><li>Stateful</li></ul><li>Monitoring</li><li>Distributed Messaging Queue</li><ul><li>Kafka</li><li>Message Queue</li></ul><li>Rate Limiting</li></ul><div><br></div><div>Resource:</div><div><ol><li>System Design Primer</li><li>Data Intensive Application</li></ol><div><br></div></div><div>Basics: ( 2 weeks)</div><div><ol><li>Data Structures</li><li>Computer Architecture</li><li>Operating System</li><li>Life of a request</li></ol><div><br></div></div><div>System Design Theory ( 3 weeks)</div><div><br></div><div>System Design Interview Questions ( 2 weeks)</div><div><br></div><div>System Design Mock Interview ( 1 week )</div><div><br></div><div><br></div><div>Links :\n\nhttps://coggle.it/diagram/ZtMDf8rvLIwlbc-0/t/backend-engineering/44ac2c05e0c7fcdd9920723c49ec128e5a65bcc430a145638eb01f5c64a884a1</div><div><br></div>",
+  "color": null,
+  "tag": "",
+  "folderId": "ms1rkbdu7ah0f3popcv",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-07-10T07:05:42.767Z",
+  "updatedAt": "2026-07-28T15:56:26.606Z"
+}
