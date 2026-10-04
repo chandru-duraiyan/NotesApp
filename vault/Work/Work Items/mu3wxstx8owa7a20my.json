@@ -1,0 +1,13 @@
+{
+  "id": "mu3wxstx8owa7a20my",
+  "title": "Sales Receipt Draft Pending",
+  "content": "<ul><li>Import handling for sales receipt approval status</li><li>Next action failure handling</li><li>ERP - EntityApprovalPreferencePermissions handling</li><li>Validation for apprval_edit handling</li><li>Approvers and submitted list</li></ul><div><br></div><div><br></div><div>com.adventnet.zohobooks.salesreceipts.SalesReceiptUtil#getStatusList<br></div><div><br></div><div>com.adventnet.zohobooks.salesreceipts.SalesReceiptUtil#getCriteriaMapForSRStatus<br></div>",
+  "color": null,
+  "tag": "",
+  "folderId": "mtmj1slfjk3luge523",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-09-16T09:43:23.446Z",
+  "updatedAt": "2026-09-22T19:08:44.164Z"
+}

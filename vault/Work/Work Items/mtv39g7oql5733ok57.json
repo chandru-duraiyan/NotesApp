@@ -1,0 +1,13 @@
+{
+  "id": "mtv39g7oql5733ok57",
+  "title": "Work Items",
+  "content": "<ol><li>SDE - Paymet Current View Export - Merged in Phase 1</li><li>SDE - Profit Margin - Unit Conversion - Phase 2<br></li><li>SR Draft and Approval Support - Phase 2</li><li>Despost to account validation layer - Madhav - Discussing</li><li>WriteOff Validation on Payment Edit/Delete - Phase 2</li><li>Events FW - Validation Layer - DI </li></ol><div><br></div><div>Analysis:</div><div><ul><li>Sales Receipt - Terminal Payments</li><li>Sales Receipt - Multiple Payments</li><li>Education Vertical - </li><li>Data Integrity - 22K - Need to clear analysed cases and wrong query - 10K --&gt; (Thrusday and Friday) +DRI </li><li>Contacts Team Integrity - TempContactTxnTable - Concurrency</li></ul><div><br></div></div><div>Payment Code Revamp</div>",
+  "color": null,
+  "tag": "",
+  "folderId": "mtmj1slfjk3luge523",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-09-10T05:30:29.076Z",
+  "updatedAt": "2026-09-10T05:56:34.234Z"
+}

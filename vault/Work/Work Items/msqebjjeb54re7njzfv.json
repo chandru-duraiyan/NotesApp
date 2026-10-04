@@ -1,0 +1,13 @@
+{
+  "id": "msqebjjeb54re7njzfv",
+  "title": "Tax Code",
+  "content": "CalculatorUtil.mergeMissedTaxDOAppliedInEntity(custVendorPmtDO, glEntityMetaData);<div>TaxUtil.validateDeletedTaxInEntityDO(custVendorPmtRow, custVendorPmtDO, glEntityMetaData);</div><div>CustomerVendorPmtUtil.getEntityTDSDO()</div><div><br></div><div>cvbnm</div>",
+  "color": null,
+  "tag": "",
+  "folderId": "mtmj1slfjk3luge523",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-08-12T18:01:29.258Z",
+  "updatedAt": "2026-09-04T05:47:53.188Z"
+}

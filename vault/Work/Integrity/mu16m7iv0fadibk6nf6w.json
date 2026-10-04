@@ -1,0 +1,13 @@
+{
+  "id": "mu16m7iv0fadibk6nf6w",
+  "title": "Integrity 220",
+  "content": "<ul><li>Shipping Charge AccountID is NULL --&gt; 673152425</li><li>Adjustment AccountID is NULL --&gt; 657681744</li><li>RoundOff and ShippingCharegr acocunt are same so the RoundOff amount mistakenly consider as shippingcharge (Handled for other entities, not handled for late fee) --&gt; 862912697</li></ul>",
+  "color": null,
+  "tag": "",
+  "folderId": "mt09nz12s9h29rfcni",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-09-14T11:51:00.247Z",
+  "updatedAt": "2026-09-16T11:12:55.249Z"
+}

@@ -302,30 +302,11 @@
 
       <!-- Header -->
       <div class="tracker-header">
-        <div class="tracker-title-row">
-          <div class="tracker-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M9 11l3 3L22 4" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <div>
-            <h1 class="tracker-title">Tasks Tracker</h1>
-            <p class="tracker-subtitle">Stay organized with tasks, your way.</p>
-          </div>
+        <div class="tracker-header-left">
+          <h1 class="tracker-title">Tasks</h1>
+          <span class="tracker-task-count" id="trackerTaskCount"></span>
         </div>
-        <div class="tracker-stats" id="trackerStats"></div>
-      </div>
-
-      <!-- Toolbar -->
-      <div class="tracker-toolbar-row">
-        <button class="tbar-filter-btn" id="btnAssigneeFilter">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          <span id="assigneeFilterLabel">All assignees</span>
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-
-        <div class="tracker-toolbar-right">
+        <div class="tracker-header-right">
           <div class="task-search-wrap">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="taskSearchInput" placeholder="Search tasks…" autocomplete="off" />

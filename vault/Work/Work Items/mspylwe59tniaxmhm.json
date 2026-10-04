@@ -1,0 +1,13 @@
+{
+  "id": "mspylwe59tniaxmhm",
+  "title": "Pending Work Items",
+  "content": "<b>Discussion</b><div><ol><li>Sales Receipt --&gt; Approal and Draft support : @Kandha Vivek</li></ol><div><br></div></div><div><b>Work</b></div><div><ol><li>Payment Code Revamp</li><li>Line Item Field Support</li><li>Events FW - Validation Layer</li><li>Layer to check whether the payment entries are correct : Banking case</li><li><br></li></ol><div><br></div></div><div><b>Analysis</b></div><div><ol><li>Integrity Analysis</li><li>SDE Issue : Payment accouting entry mismatch</li><li><br></li></ol></div>",
+  "color": null,
+  "tag": "",
+  "folderId": "mtmj1slfjk3luge523",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-08-12T10:41:38.622Z",
+  "updatedAt": "2026-09-04T05:47:53.199Z"
+}

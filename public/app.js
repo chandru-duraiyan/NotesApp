@@ -310,31 +310,56 @@
       </button>`;
   }
 
-  const ICO_FOLDER_SVG = `<svg class="folder-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
-  const ICO_FOLDER_LG  = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
-  const ICO_OPTS_SVG   = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>`;
+  const ICO_FOLDER_SVG  = `<svg class="folder-ico" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M4 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-9l-2-2H4z" opacity=".9"/></svg>`;
+  const ICO_FOLDER_LG   = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
+  const ICO_FOLDER_TILE = `<svg width="64" height="54" viewBox="0 0 64 54" fill="currentColor"><path d="M0 12C0 8.7 2.7 6 6 6h18l4 6h30c3.3 0 6 2.7 6 6v30c0 3.3-2.7 6-6 6H6C2.7 54 0 51.3 0 48V12z"/><path d="M0 18h64V12H0z" opacity=".18"/></svg>`;
+  const ICO_FOLDER_ROW  = `<svg width="18" height="15" viewBox="0 0 64 54" fill="currentColor"><path d="M0 12C0 8.7 2.7 6 6 6h18l4 6h30c3.3 0 6 2.7 6 6v30c0 3.3-2.7 6-6 6H6C2.7 54 0 51.3 0 48V12z"/></svg>`;
+  const ICO_NOTE_ROW    = `<svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+  const ICO_OPTS_SVG    = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>`;
 
   function folderItemRowHtml(f) {
     const noteCount = notes.filter(n => n.folderId === f.id && !n.archived && !n.trashed).length;
     const subCount  = folders.filter(c => c.parentId === f.id).length;
-    const meta = [
-      noteCount + ` note${noteCount !== 1 ? 's' : ''}`,
-      subCount   ? `${subCount} folder${subCount !== 1 ? 's' : ''}` : '',
-    ].filter(Boolean).join(' · ');
 
-    const nameHtml = pendingRenameId === f.id
-      ? `<input class="folder-rename-main task-inline-input" data-id="${f.id}" value="${esc(f.name)}" />`
-      : `<span class="fir-name">${esc(f.name)}</span>`;
-
-    return `
-      <div class="folder-item-row${currentView === f.id ? ' active' : ''}" data-folder-id="${f.id}">
-        <div class="fir-icon">${ICO_FOLDER_LG}</div>
-        <div class="fir-body">
+    if (homeViewMode === 'card') {
+      const meta = [
+        noteCount + ` note${noteCount !== 1 ? 's' : ''}`,
+        subCount ? `${subCount} folder${subCount !== 1 ? 's' : ''}` : '',
+      ].filter(Boolean).join(' · ');
+      const nameHtml = pendingRenameId === f.id
+        ? `<input class="folder-rename-main" data-id="${f.id}" value="${esc(f.name)}" />`
+        : `<span class="fit-name">${esc(f.name)}</span>`;
+      return `
+        <div class="folder-icon-tile${currentView === f.id ? ' active' : ''}" data-folder-id="${f.id}">
+          <div class="fit-icon">${ICO_FOLDER_TILE}</div>
           ${nameHtml}
-          <span class="fir-meta">${meta}</span>
+          <span class="fit-meta">${meta}</span>
+          ${f.pinned ? `<span class="fit-pin"></span>` : ''}
+          <button class="fir-opts" data-id="${f.id}" title="Folder options">${ICO_OPTS_SVG}</button>
+        </div>`;
+    }
+
+    // List mode
+    const metaStr = [
+      noteCount + ` note${noteCount !== 1 ? 's' : ''}`,
+      subCount ? `${subCount} folder${subCount !== 1 ? 's' : ''}` : '',
+    ].filter(Boolean).join(' · ');
+    const nameHtml = pendingRenameId === f.id
+      ? `<input class="folder-rename-main" data-id="${f.id}" value="${esc(f.name)}" />`
+      : `<span class="flr-name">${esc(f.name)}</span>`;
+    return `
+      <div class="file-list-row${currentView === f.id ? ' active' : ''}" data-folder-id="${f.id}">
+        <div class="flr-name-cell">
+          <span class="flr-ico flr-ico--folder">${ICO_FOLDER_ROW}</span>
+          ${nameHtml}
+          ${f.pinned ? `<span class="flr-pin-dot"></span>` : ''}
         </div>
-        ${f.pinned ? `<span class="fir-pin"></span>` : ''}
-        <button class="fir-opts" data-id="${f.id}" title="Folder options">${ICO_OPTS_SVG}</button>
+        <span class="flr-date">${fmt(f.updatedAt || f.createdAt || '')}</span>
+        <span class="flr-count">${metaStr}</span>
+        <span class="flr-kind">Folder</span>
+        <div class="flr-actions">
+          <button class="fir-opts" data-id="${f.id}" title="Folder options">${ICO_OPTS_SVG}</button>
+        </div>
       </div>`;
   }
 
@@ -552,6 +577,26 @@
       quickHtml = `<button class="note-item-menu" data-action="menu" data-id="${n.id}" title="More">${icoMenu}</button>`;
     }
 
+    if (homeViewMode === 'list') {
+      const wordCount = preview ? preview.split(/\s+/).filter(Boolean).length : 0;
+      return `
+        <div class="file-list-row${bulkClass}" data-id="${n.id}" style="${color ? `--card-accent:${color}` : ''}">
+          <div class="flr-name-cell">
+            ${cbHtml}
+            <span class="flr-ico flr-ico--note">${ICO_NOTE_ROW}</span>
+            <span class="flr-name">${esc(n.title || 'Untitled')}</span>
+            ${n.starred ? `<span class="flr-star-dot" title="Starred"></span>` : ''}
+          </div>
+          <span class="flr-date">${fmt(n.updatedAt)}</span>
+          <span class="flr-count">${wordCount ? `${wordCount} w` : '—'}</span>
+          <span class="flr-kind">Note</span>
+          <div class="flr-actions">
+            ${starBtn}
+            <div style="display:flex;gap:2px">${quickHtml}</div>
+          </div>
+        </div>`;
+    }
+
     return `
       <div class="note-item${bulkClass}" data-id="${n.id}" style="${color ? `--card-accent:${color}` : ''}">
         ${cbHtml}
@@ -581,16 +626,13 @@
       </div>`;
 
     if (homeViewMode === 'list') {
-      const newRow = bulkMode ? '' : `
-        <button class="note-item note-item--new" data-tag="${esc(tagName)}">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          New note
-        </button>`;
       return `
-        <div class="note-section">
-          ${head}
-          <div class="note-list">${newRow}${list.map(noteListItemHtml).join('')}</div>
-        </div>`;
+        <div class="file-list-section-label" style="--sec-color:${color}">
+          <span class="fls-dot" style="background:${color}"></span>
+          ${esc(label)}
+          <span class="fls-count">${list.length}</span>
+        </div>
+        ${list.map(noteListItemHtml).join('')}`;
     }
 
     return `
@@ -622,7 +664,14 @@
         return;
       }
       homeSections.innerHTML = homeViewMode === 'list'
-        ? `<div class="note-list">${list.map(noteListItemHtml).join('')}</div>`
+        ? `<div class="file-list-header">
+            <span class="flh-name">Name</span>
+            <span class="flh-date">Modified</span>
+            <span class="flh-count">Words</span>
+            <span class="flh-kind">Kind</span>
+            <span class="flh-actions"></span>
+          </div>
+          <div class="file-list">${list.map(noteListItemHtml).join('')}</div>`
         : `<div class="note-card-grid">${list.map(noteCardHtml).join('')}</div>`;
       return;
     }
@@ -633,50 +682,110 @@
     const sortedFolders  = [...visibleFolders.filter(f => f.pinned), ...visibleFolders.filter(f => !f.pinned)];
     const noteList       = getFilteredHomeList();
 
-    const newFolderRow = (pendingNewFolder && (pendingNewFolder.parentId || null) === parentId)
-      ? `<div class="folder-item-row folder-item-row--new">
-          <div class="fir-icon">${ICO_FOLDER_LG}</div>
-          <input class="folder-new-input-main task-inline-input" data-parent-id="${parentId || ''}" placeholder="Folder name…" />
-        </div>`
+    const hasPendingFolder = pendingNewFolder && (pendingNewFolder.parentId || null) === parentId;
+    const newFolderHtml = hasPendingFolder
+      ? homeViewMode === 'card'
+        ? `<div class="folder-icon-tile folder-icon-tile--new">
+            <div class="fit-icon" style="opacity:.4">${ICO_FOLDER_TILE}</div>
+            <input class="folder-new-input-main fit-name" data-parent-id="${parentId || ''}" placeholder="Folder name…" />
+          </div>`
+        : `<div class="file-list-row file-list-row--new">
+            <div class="flr-name-cell">
+              <span class="flr-ico flr-ico--folder" style="opacity:.4">${ICO_FOLDER_ROW}</span>
+              <input class="folder-new-input-main" data-parent-id="${parentId || ''}" placeholder="Folder name…" />
+            </div>
+          </div>`
       : '';
 
     let html = '';
 
-    if (sortedFolders.length || newFolderRow) {
-      html += `<div class="home-section home-section--folders">
-        <div class="folder-list">
-          ${sortedFolders.map(f => folderItemRowHtml(f)).join('')}
-          ${newFolderRow}
-        </div>
-      </div>`;
-    }
+    const hasFolderSection = sortedFolders.length || hasPendingFolder;
 
-    if (noteList.length) {
-      const needsHead = !!(sortedFolders.length || newFolderRow);
-      html += `<div class="home-section home-section--notes">`;
-      if (needsHead) {
-        const noteLabel = isFolder ? 'Notes in this folder' : 'Notes';
-        html += `<div class="home-section-head">
-          <span class="home-section-title">${noteLabel}</span>
-          <span class="home-section-count">${noteList.length}</span>
+    if (homeViewMode === 'list' && (hasFolderSection || noteList.length)) {
+      // Unified Finder-style list: single header + all sections as rows
+      const LIST_HEADER = `<div class="file-list-header">
+        <span class="flh-name">Name</span>
+        <span class="flh-date">Modified</span>
+        <span class="flh-count">Items</span>
+        <span class="flh-kind">Kind</span>
+        <span class="flh-actions"></span>
+      </div>`;
+
+      let listBody = '';
+
+      if (hasFolderSection) {
+        const folderItems = sortedFolders.map(f => folderItemRowHtml(f)).join('') + newFolderHtml;
+        listBody += `<div class="file-list-section-label">
+          <svg width="11" height="9" viewBox="0 0 64 54" fill="currentColor" style="opacity:.5"><path d="M0 12C0 8.7 2.7 6 6 6h18l4 6h30c3.3 0 6 2.7 6 6v30c0 3.3-2.7 6-6 6H6C2.7 54 0 51.3 0 48V12z"/></svg>
+          Folders
+          <span class="fls-count">${sortedFolders.length}</span>
+        </div>${folderItems}`;
+      }
+
+      if (noteList.length) {
+        if (isFolder) {
+          const noteLabel = 'Notes in this folder';
+          listBody += `<div class="file-list-section-label">
+            <svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            ${noteLabel}
+            <span class="fls-count">${noteList.length}</span>
+          </div>${noteList.map(noteListItemHtml).join('')}`;
+        } else {
+          const groups = {};
+          noteList.forEach(n => { const key = n.tag || ''; (groups[key] = groups[key] || []).push(n); });
+          const orderedKeys = [
+            ...tags.map(t => t.name).filter(name => groups[name]),
+            ...Object.keys(groups).filter(k => k && !tags.some(t => t.name === k)),
+            ...(groups[''] ? [''] : []),
+          ];
+          listBody += orderedKeys.map(key => sectionHtml(key, groups[key])).join('');
+        }
+      }
+
+      html += `<div class="home-section home-section--unified-list">
+        ${LIST_HEADER}
+        <div class="file-list">${listBody}</div>
+      </div>`;
+
+    } else {
+      // Card mode: folders + notes as separate sections
+      if (hasFolderSection) {
+        const folderItems = sortedFolders.map(f => folderItemRowHtml(f)).join('') + newFolderHtml;
+        html += `<div class="home-section home-section--folders">
+          <div class="home-section-head">
+            <span class="home-section-title">Folders</span>
+            <span class="home-section-count">${sortedFolders.length}</span>
+          </div>
+          <div class="folder-icon-grid">${folderItems}</div>
         </div>`;
       }
-      if (isFolder) {
-        html += homeViewMode === 'list'
-          ? `<div class="note-list">${noteList.map(noteListItemHtml).join('')}</div>`
-          : `<div class="note-card-grid">${noteList.map(noteCardHtml).join('')}</div>`;
-      } else {
-        const groups = {};
-        noteList.forEach(n => { const key = n.tag || ''; (groups[key] = groups[key] || []).push(n); });
-        const orderedKeys = [
-          ...tags.map(t => t.name).filter(name => groups[name]),
-          ...Object.keys(groups).filter(k => k && !tags.some(t => t.name === k)),
-          ...(groups[''] ? [''] : []),
-        ];
-        html += orderedKeys.map(key => sectionHtml(key, groups[key])).join('');
+
+      if (noteList.length) {
+        html += `<div class="home-section home-section--notes">`;
+        if (hasFolderSection) {
+          const noteLabel = isFolder ? 'Notes in this folder' : 'Notes';
+          html += `<div class="home-section-head">
+            <span class="home-section-title">${noteLabel}</span>
+            <span class="home-section-count">${noteList.length}</span>
+          </div>`;
+        }
+        if (isFolder) {
+          html += `<div class="note-card-grid">${noteList.map(noteCardHtml).join('')}</div>`;
+        } else {
+          const groups = {};
+          noteList.forEach(n => { const key = n.tag || ''; (groups[key] = groups[key] || []).push(n); });
+          const orderedKeys = [
+            ...tags.map(t => t.name).filter(name => groups[name]),
+            ...Object.keys(groups).filter(k => k && !tags.some(t => t.name === k)),
+            ...(groups[''] ? [''] : []),
+          ];
+          html += orderedKeys.map(key => sectionHtml(key, groups[key])).join('');
+        }
+        html += `</div>`;
       }
-      html += `</div>`;
-    } else if (!sortedFolders.length && !newFolderRow) {
+    }
+
+    if (!hasFolderSection && !noteList.length) {
       const emptyTitle = homeQuery ? 'No matching notes' : 'Nothing here';
       const emptySub   = homeQuery ? 'Try a different search'
         : (isFolder ? 'This folder is empty.' : 'Create a folder or note to get started.');
@@ -1358,12 +1467,17 @@
     const folderOptsBtn = e.target.closest('.fir-opts');
     if (folderOptsBtn) { e.stopPropagation(); folderCtxMenu.show(folderOptsBtn, folderOptsBtn.dataset.id); return; }
 
-    // Folder row click (navigate into folder)
+    // Folder row / tile click (navigate into folder)
     if (!e.target.classList.contains('folder-rename-main')) {
-      const folderRow = e.target.closest('.folder-item-row[data-folder-id]');
-      if (folderRow && !folderRow.classList.contains('folder-item-row--new')) {
+      const folderEl = e.target.closest(
+        '.folder-item-row[data-folder-id], .folder-icon-tile[data-folder-id], .file-list-row[data-folder-id]'
+      );
+      if (folderEl &&
+          !folderEl.classList.contains('folder-item-row--new') &&
+          !folderEl.classList.contains('folder-icon-tile--new') &&
+          !folderEl.classList.contains('file-list-row--new')) {
         if (bulkMode) exitBulkMode();
-        currentView = folderRow.dataset.folderId;
+        currentView = folderEl.dataset.folderId;
         homeQuery = ''; homeSearchInput.value = ''; homeSearchClear.classList.add('hidden');
         renderSidebar(); renderHome();
         return;
@@ -1372,7 +1486,7 @@
 
     // Bulk select mode: card/item clicks toggle selection
     if (bulkMode) {
-      const item = e.target.closest('.note-card[data-id], .note-item[data-id]');
+      const item = e.target.closest('.note-card[data-id], .note-item[data-id], .file-list-row[data-id]');
       if (item) toggleCardSelect(item.dataset.id);
       return;
     }
@@ -1407,7 +1521,12 @@
 
     const listItem = e.target.closest('.note-item');
     if (listItem && listItem.dataset.id && !listItem.classList.contains('note-item--confirm')) {
-      openNote(listItem.dataset.id);
+      openNote(listItem.dataset.id); return;
+    }
+
+    const fileRow = e.target.closest('.file-list-row[data-id]');
+    if (fileRow && fileRow.dataset.id && !fileRow.classList.contains('file-list-row--new')) {
+      openNote(fileRow.dataset.id);
     }
   });
 
@@ -1685,11 +1804,12 @@
   // TASKS TRACKER (Kanban board)
   // ═══════════════════════════════════════════
 
-  let tasks           = [];
-  let taskQuery        = '';
-  let assigneeFilter   = '';
-  let deleteConfirmId  = null;
-  let draggedTaskId    = null;
+  let tasks          = [];
+  let taskQuery      = '';
+  let deleteConfirmId = null;
+  let draggedTaskId  = null;
+  let addingSection  = false;
+  let newSectionColor = '#8b5cf6';
 
   const taskApi = {
     getAll:  ()      => fetch('/api/tasks').then(r => r.json()),
@@ -1698,31 +1818,33 @@
     remove:  id      => fetch(`/api/tasks/${id}`, { method:'DELETE' }).then(r => r.json()),
   };
 
+  // ── Column state ─────────────────────────
+  const COLUMN_COLORS = ['#9ca3af','#3b82f6','#22c55e','#8b5cf6','#f59e0b','#ec4899','#06b6d4','#ef4444'];
+  const DEFAULT_COLUMNS = [
+    { id: 'not_started', label: 'Not Started', dot: '#9ca3af', isDefault: true },
+    { id: 'in_progress', label: 'In Progress', dot: '#3b82f6', isDefault: true },
+    { id: 'done',        label: 'Done',        dot: '#22c55e', isDefault: true },
+  ];
+
+  function loadColumns() {
+    try {
+      const saved = localStorage.getItem('notes-task-columns');
+      if (saved) { const c = JSON.parse(saved); if (c.length) return c; }
+    } catch {}
+    return DEFAULT_COLUMNS.map(c => ({...c}));
+  }
+  function saveColumns() {
+    localStorage.setItem('notes-task-columns', JSON.stringify(boardColumns));
+  }
+
+  let boardColumns = loadColumns();
+
   // ── Metadata ──────────────────────────────
-  const STATUS_META = {
-    not_started: { label: 'Not started', dot: '#9ca3af' },
-    in_progress:  { label: 'In progress', dot: '#3b82f6' },
-    done:         { label: 'Done',        dot: '#22c55e' },
-  };
-  const STATUS_ORDER = ['not_started', 'in_progress', 'done'];
   const PRIORITY_META = {
-    high:   { label: 'High'   },
-    medium: { label: 'Medium' },
-    low:    { label: 'Low'    },
+    high:   { label: 'High',   color: '#ef4444' },
+    medium: { label: 'Medium', color: '#f59e0b' },
+    low:    { label: 'Low',    color: '#22c55e' },
   };
-  const TYPE_META = {
-    polish:          { label: 'Polish',          icon: '✏️' },
-    feature_request: { label: 'Feature request', icon: '💬' },
-    bug:             { label: 'Bug',             icon: '🐛' },
-    design:          { label: 'Design',          icon: '🎨' },
-    chore:           { label: 'Chore',           icon: '🔧' },
-  };
-  const EFFORT_META = {
-    small:  { label: 'Small'  },
-    medium: { label: 'Medium' },
-    large:  { label: 'Large'  },
-  };
-  const AVATAR_COLORS = ['#6366f1','#ec4899','#14b8a6','#f59e0b','#8b5cf6','#06b6d4','#ef4444','#22c55e'];
 
   // ── Floating dropdown ─────────────────────
   const tdrop = (() => {
@@ -1744,8 +1866,8 @@
     function show(anchor, options, currentVal, onSelect) {
       el.innerHTML = options.map(o => `
         <button class="tdrop-opt${o.value === currentVal ? ' tdrop-opt--active' : ''}" data-val="${o.value}">
-          ${o.dot  ? `<span class="tdrop-dot"  style="background:${o.dot}"></span>` : ''}
-          ${o.icon ? `<span class="tdrop-icon">${o.icon}</span>` : ''}
+          ${o.dot   ? `<span class="tdrop-dot" style="background:${o.dot}"></span>` : ''}
+          ${o.color ? `<span class="tdrop-dot" style="background:${o.color}"></span>` : ''}
           <span>${o.label}</span>
         </button>`).join('');
       cb = onSelect;
@@ -1771,22 +1893,11 @@
   }
 
   function isOverdue(t) {
-    if (!t.dueDate || t.status === 'done') return false;
+    const doneCol = boardColumns.find(c => c.id === 'done');
+    if (!t.dueDate || (doneCol && t.status === doneCol.id)) return false;
     const due = new Date(t.dueDate + 'T00:00:00');
     const today = new Date(); today.setHours(0,0,0,0);
     return !isNaN(due) && due < today;
-  }
-
-  function initials(name) {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return '?';
-    return (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase();
-  }
-
-  function avatarColor(name) {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-    return AVATAR_COLORS[hash % AVATAR_COLORS.length];
   }
 
   // ── Card renderer ──────────────────────────
@@ -1804,72 +1915,71 @@
         </div>`;
     }
 
-    const sm = STATUS_META[t.status] || STATUS_META.not_started;
     const pm = PRIORITY_META[t.priority];
-    const tm = TYPE_META[t.taskType];
-    const em = EFFORT_META[t.effortLevel];
     const overdue = isOverdue(t);
 
     return `
       <div class="task-card" draggable="true" data-id="${t.id}">
         <div class="task-card-top">
-          <span class="tcell-text task-card-title" data-field="title" data-id="${t.id}">${esc(t.title)}</span>
+          <span class="task-card-title tcell-text" data-field="title" data-id="${t.id}">${esc(t.title)}</span>
           <button class="task-del-btn" data-id="${t.id}" title="Delete task">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-              <path d="M10 11v6"/><path d="M14 11v6"/>
-              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-            </svg>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
-
         ${t.description
-          ? `<div class="tcell-text task-card-desc" data-field="description" data-id="${t.id}">${esc(t.description)}</div>`
-          : `<button class="tcell-empty-btn task-card-desc-empty" data-field="description" data-id="${t.id}">+ Add description</button>`}
-
-        <div class="task-card-badges">
-          <button class="status-pill status-${t.status}" data-field="status" data-id="${t.id}">
-            <span class="status-dot" style="background:${sm.dot}"></span>${sm.label}
-          </button>
-          ${pm
-            ? `<button class="priority-badge priority-${t.priority}" data-field="priority" data-id="${t.id}">${pm.label}</button>`
-            : `<button class="tcell-empty-btn" data-field="priority" data-id="${t.id}">+ Priority</button>`}
-          ${tm
-            ? `<button class="type-badge type-${t.taskType}" data-field="taskType" data-id="${t.id}"><span class="type-icon">${tm.icon}</span>${tm.label}</button>`
-            : `<button class="tcell-empty-btn" data-field="taskType" data-id="${t.id}">+ Type</button>`}
-          ${em
-            ? `<button class="effort-badge effort-${t.effortLevel}" data-field="effortLevel" data-id="${t.id}">${em.label}</button>`
-            : `<button class="tcell-empty-btn" data-field="effortLevel" data-id="${t.id}">+ Effort</button>`}
-        </div>
-
+          ? `<p class="task-card-desc tcell-text" data-field="description" data-id="${t.id}">${esc(t.description)}</p>`
+          : ''}
         <div class="task-card-foot">
-          <div class="task-card-assignee">
-            ${t.assignee
-              ? `<span class="avatar" style="background:${avatarColor(t.assignee)}">${initials(t.assignee)}</span><span class="tcell-text assignee-name" data-field="assignee" data-id="${t.id}">${esc(t.assignee)}</span>`
-              : `<span class="avatar avatar-empty">+</span><button class="tcell-empty-btn assignee-name" data-field="assignee" data-id="${t.id}">Assign</button>`}
-          </div>
-          <span class="tcell-text task-card-date${overdue ? ' overdue' : ''}${!t.dueDate ? ' tcell-empty' : ''}" data-field="dueDate" data-id="${t.id}">${fmtTaskDate(t.dueDate) || 'Set date'}</span>
+          ${pm
+            ? `<button class="priority-pip priority-pip--${t.priority}" data-field="priority" data-id="${t.id}" style="--pip:${pm.color}">${pm.label}</button>`
+            : `<button class="priority-pip priority-pip--empty" data-field="priority" data-id="${t.id}">Priority</button>`}
+          <span class="task-card-date${overdue ? ' overdue' : ''}${!t.dueDate ? ' task-card-date--empty' : ''}" data-field="dueDate" data-id="${t.id}">${fmtTaskDate(t.dueDate) || 'Date'}</span>
         </div>
       </div>`;
   }
 
-  function columnHtml(status, list) {
-    const sm = STATUS_META[status];
+  // ── Column renderer ────────────────────────
+  function columnHtml(col, list) {
     const body = list.length
       ? list.map(taskCardHtml).join('')
       : `<div class="board-empty">No tasks</div>`;
     return `
-      <div class="board-col">
+      <div class="board-col" data-col-id="${col.id}">
         <div class="board-col-head">
-          <span class="board-col-dot" style="background:${sm.dot}"></span>
-          <span class="board-col-title">${sm.label}</span>
+          <span class="board-col-dot" style="background:${col.dot}"></span>
+          <span class="board-col-title tcell-text" data-field="colTitle" data-col-id="${col.id}">${esc(col.label)}</span>
           <span class="board-col-count">${list.length}</span>
+          ${!col.isDefault ? `<button class="col-del-btn" data-col-id="${col.id}" title="Delete section">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>` : ''}
         </div>
-        <div class="board-col-body" data-status="${status}">${body}</div>
-        <button class="board-add-btn" data-status="${status}">
+        <div class="board-col-body" data-status="${col.id}">${body}</div>
+        <button class="board-add-btn" data-status="${col.id}">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Add task
+        </button>
+      </div>`;
+  }
+
+  function addSectionHtml() {
+    if (addingSection) {
+      return `
+        <div class="board-col-add board-col-add--form">
+          <div class="add-sec-colors">
+            ${COLUMN_COLORS.map(c => `<button class="add-sec-dot${c === newSectionColor ? ' active' : ''}" data-color="${c}" style="--c:${c}"></button>`).join('')}
+          </div>
+          <input class="add-sec-input task-inline-input" placeholder="Section name…" />
+          <div class="add-sec-actions">
+            <button class="add-sec-cancel">Cancel</button>
+            <button class="add-sec-confirm">Add section</button>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="board-col-add">
+        <button class="board-add-section-btn" id="boardAddSectionBtn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add section
         </button>
       </div>`;
   }
@@ -1877,13 +1987,11 @@
   // ── Filtering ──────────────────────────────
   function getFilteredTasks() {
     let list = tasks;
-    if (assigneeFilter) list = list.filter(t => t.assignee === assigneeFilter);
     if (taskQuery) {
       const q = taskQuery.toLowerCase();
       list = list.filter(t =>
         t.title.toLowerCase().includes(q) ||
-        (t.description || '').toLowerCase().includes(q) ||
-        (t.assignee || '').toLowerCase().includes(q));
+        (t.description || '').toLowerCase().includes(q));
     }
     return list;
   }
@@ -1891,47 +1999,35 @@
   // ── Render board ───────────────────────────
   function renderBoard() {
     const filtered = getFilteredTasks();
-    $('taskBoard').innerHTML = STATUS_ORDER
-      .map(s => columnHtml(s, filtered.filter(t => t.status === s)))
-      .join('');
+    $('taskBoard').innerHTML = boardColumns
+      .map(col => columnHtml(col, filtered.filter(t => t.status === col.id)))
+      .join('') + addSectionHtml();
     renderTrackerStats();
   }
 
   // ── Header stats ───────────────────────────
   function renderTrackerStats() {
-    const total    = tasks.length;
-    const done     = tasks.filter(t => t.status === 'done').length;
-    const inProg   = tasks.filter(t => t.status === 'in_progress').length;
-    const notStart = tasks.filter(t => t.status === 'not_started').length;
-    const pct      = total ? Math.round((done / total) * 100) : 0;
-
-    $('trackerStats').innerHTML = total ? `
-      <div class="tstat-row">
-        <div class="tstat-progress">
-          <div class="tstat-progress-bar"><div class="tstat-progress-fill" style="width:${pct}%"></div></div>
-          <span class="tstat-progress-label">${pct}% complete</span>
-        </div>
-        <div class="tstat-counts">
-          <span class="tstat-count"><span class="tsb-dot" style="background:${STATUS_META.not_started.dot}"></span>${notStart} not started</span>
-          <span class="tstat-count"><span class="tsb-dot" style="background:${STATUS_META.in_progress.dot}"></span>${inProg} in progress</span>
-          <span class="tstat-count"><span class="tsb-dot" style="background:${STATUS_META.done.dot}"></span>${done} done</span>
-        </div>
-      </div>` : '';
+    const total = tasks.length;
+    const doneCol = boardColumns.find(c => c.id === 'done');
+    const done  = doneCol ? tasks.filter(t => t.status === doneCol.id).length : 0;
+    const el = $('trackerTaskCount');
+    if (el) el.textContent = total ? `${done}/${total} done` : '';
   }
 
   // ── Sidebar stats ─────────────────────────
   function updateTasksSidebarStats() {
-    const total    = tasks.length;
-    const done     = tasks.filter(t => t.status === 'done').length;
-    const inProg   = tasks.filter(t => t.status === 'in_progress').length;
-    const notStart = tasks.filter(t => t.status === 'not_started').length;
-    const pct      = total ? Math.round((done / total) * 100) : 0;
+    const total = tasks.length;
+    const pct   = total ? Math.round((tasks.filter(t => {
+      const dc = boardColumns.find(c => c.id === 'done');
+      return dc && t.status === dc.id;
+    }).length / total) * 100) : 0;
     $('tasksSidebarStats').innerHTML = `
       <div class="tsb-total">${total} task${total !== 1 ? 's' : ''}</div>
       <div class="tsb-progress"><div class="tsb-progress-fill" style="width:${pct}%"></div></div>
-      <div class="tsb-row"><span class="tsb-dot" style="background:${STATUS_META.done.dot}"></span> Done <span class="tsb-val">${done}</span></div>
-      <div class="tsb-row"><span class="tsb-dot" style="background:${STATUS_META.in_progress.dot}"></span> In progress <span class="tsb-val">${inProg}</span></div>
-      <div class="tsb-row"><span class="tsb-dot" style="background:${STATUS_META.not_started.dot}"></span> Not started <span class="tsb-val">${notStart}</span></div>`;
+      ${boardColumns.map(c => {
+        const count = tasks.filter(t => t.status === c.id).length;
+        return `<div class="tsb-row"><span class="tsb-dot" style="background:${c.dot}"></span>${c.label}<span class="tsb-val">${count}</span></div>`;
+      }).join('')}`;
   }
 
   // ── Load tasks ────────────────────────────
@@ -1943,18 +2039,18 @@
 
   // ── Create task ───────────────────────────
   async function createTask(status) {
-    const task = await taskApi.create({ title: 'New task', status: status || 'not_started' });
+    const firstColId = boardColumns[0]?.id || 'not_started';
+    const task = await taskApi.create({ title: 'New task', status: status || firstColId });
     tasks.unshift(task);
     renderBoard();
     updateTasksSidebarStats();
-    // Focus the title of the new card
     setTimeout(() => {
       const titleEl = $('taskBoard').querySelector(`.task-card[data-id="${task.id}"] [data-field="title"]`);
       if (titleEl) titleEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }, 50);
   }
 
-  // ── Inline text / textarea editing ────────
+  // ── Inline text editing ────────────────────
   function inlineEditText(targetEl, taskId, field) {
     if (targetEl.dataset.editing) return;
     const task = tasks.find(t => t.id === taskId);
@@ -2022,9 +2118,92 @@
     });
   }
 
+  // ── Column title inline edit ───────────────
+  function inlineEditColTitle(targetEl, colId) {
+    if (targetEl.dataset.editing) return;
+    const col = boardColumns.find(c => c.id === colId);
+    if (!col) return;
+
+    const inp = document.createElement('input');
+    inp.className = 'task-inline-input col-title-input';
+    inp.value = col.label;
+    inp.dataset.editing = '1';
+    targetEl.replaceWith(inp);
+    inp.focus(); inp.select();
+
+    let committed = false;
+    const commit = () => {
+      if (committed) return;
+      committed = true;
+      const val = inp.value.trim() || col.label;
+      col.label = val;
+      saveColumns();
+      renderBoard();
+    };
+    inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+      if (e.key === 'Escape') { committed = true; renderBoard(); }
+    });
+  }
+
+  // ── Confirm add-section from form ──────────
+  function confirmAddSection() {
+    const inp = $('taskBoard').querySelector('.add-sec-input');
+    const label = inp?.value.trim();
+    if (label) {
+      const id = 'col_' + Date.now().toString(36);
+      boardColumns.push({ id, label, dot: newSectionColor, isDefault: false });
+      saveColumns();
+    }
+    addingSection = false;
+    renderBoard();
+  }
+
   // ── Board click handler (event delegation) ─
   $('taskBoard').addEventListener('click', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    // Add section button
+    if (e.target.closest('#boardAddSectionBtn')) {
+      addingSection = true;
+      renderBoard();
+      setTimeout(() => { const i = $('taskBoard').querySelector('.add-sec-input'); if (i) i.focus(); }, 30);
+      return;
+    }
+
+    // Add section form: cancel / confirm
+    if (e.target.closest('.add-sec-cancel')) { addingSection = false; renderBoard(); return; }
+    if (e.target.closest('.add-sec-confirm')) { confirmAddSection(); return; }
+
+    // Add section color picker
+    const colorDot = e.target.closest('.add-sec-dot');
+    if (colorDot) {
+      newSectionColor = colorDot.dataset.color;
+      $('taskBoard').querySelectorAll('.add-sec-dot').forEach(d =>
+        d.classList.toggle('active', d.dataset.color === newSectionColor));
+      return;
+    }
+
+    // Column title rename
+    const colTitleEl = e.target.closest('[data-field="colTitle"]');
+    if (colTitleEl) { inlineEditColTitle(colTitleEl, colTitleEl.dataset.colId); return; }
+
+    // Column delete
+    const colDelBtn = e.target.closest('.col-del-btn');
+    if (colDelBtn) {
+      const colId = colDelBtn.dataset.colId;
+      const fallback = boardColumns[0]?.id || 'not_started';
+      tasks.filter(t => t.status === colId).forEach(t => {
+        t.status = fallback;
+        taskApi.update(t.id, { status: fallback });
+      });
+      boardColumns = boardColumns.filter(c => c.id !== colId);
+      saveColumns();
+      renderBoard();
+      updateTasksSidebarStats();
+      return;
+    }
 
     // Delete confirm flow
     const delBtn = e.target.closest('.task-del-btn');
@@ -2055,7 +2234,7 @@
     if (!task) return;
 
     // Text fields
-    if (field === 'title' || field === 'assignee' || field === 'description') {
+    if (field === 'title' || field === 'description') {
       inlineEditText(el, id, field);
       return;
     }
@@ -2066,20 +2245,23 @@
       return;
     }
 
-    // Dropdown fields
-    const dropdownMap = {
-      status:      Object.entries(STATUS_META).map(([v, m])   => ({ value: v, label: m.label, dot: m.dot })),
-      priority:    Object.entries(PRIORITY_META).map(([v, m]) => ({ value: v, label: m.label })),
-      taskType:    Object.entries(TYPE_META).map(([v, m])     => ({ value: v, label: m.label, icon: m.icon })),
-      effortLevel: Object.entries(EFFORT_META).map(([v, m])   => ({ value: v, label: m.label })),
-    };
-    if (dropdownMap[field]) {
-      tdrop.show(el, dropdownMap[field], task[field], async val => {
+    // Priority dropdown
+    if (field === 'priority') {
+      const opts = Object.entries(PRIORITY_META).map(([v, m]) => ({ value: v, label: m.label, color: m.color }));
+      tdrop.show(el, opts, task[field], async val => {
         task[field] = val;
         await taskApi.update(id, { [field]: val });
         renderBoard();
         updateTasksSidebarStats();
       });
+    }
+  });
+
+  // ── Board keydown (add-section form) ───────
+  $('taskBoard').addEventListener('keydown', e => {
+    if (e.target.classList.contains('add-sec-input')) {
+      if (e.key === 'Enter') { e.preventDefault(); confirmAddSection(); }
+      if (e.key === 'Escape') { addingSection = false; renderBoard(); }
     }
   });
 
@@ -2125,17 +2307,6 @@
     renderBoard();
     updateTasksSidebarStats();
     taskApi.update(id, { status: newStatus });
-  });
-
-  // ── Assignee filter ────────────────────────
-  $('btnAssigneeFilter').addEventListener('click', () => {
-    const unique = [...new Set(tasks.map(t => t.assignee).filter(Boolean))].sort();
-    const options = [{ value: '', label: 'All assignees' }, ...unique.map(a => ({ value: a, label: a }))];
-    tdrop.show($('btnAssigneeFilter'), options, assigneeFilter, val => {
-      assigneeFilter = val;
-      $('assigneeFilterLabel').textContent = val || 'All assignees';
-      renderBoard();
-    });
   });
 
   // ── Search ────────────────────────────────
