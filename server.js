@@ -4,12 +4,22 @@ const path = require('path');
 
 const app = express();
 
-const sharedConfig = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
-const PORT = sharedConfig.ports?.NotesApp ?? 3001;
+// ── Config ────────────────────────────────────────────────────────────────────
+// Port precedence: $PORT → ../config.json (projects.NotesApp.port | ports.NotesApp) → 3001.
+// The shared config is optional — the app must still start when it is missing.
+function resolvePort() {
+  if (process.env.PORT) return Number(process.env.PORT);
+  try {
+    const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
+    return cfg.projects?.NotesApp?.port ?? cfg.ports?.NotesApp ?? 3001;
+  } catch { return 3001; }
+}
+const PORT = resolvePort();
 
 const VAULT_DIR   = path.join(__dirname, 'vault');
 const NOTES_DIR   = path.join(__dirname, 'notes');    // legacy — migration source only
 const FOLDERS_DIR = path.join(__dirname, 'folders');  // legacy — migration source only
+const META_FILE   = '.foldermeta.json';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -17,93 +27,134 @@ function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
+// A folder name becomes a real directory name, so it must be safe on disk:
+// no separators / reserved characters, no leading dots (would hide it or become "..").
 function sanitizeFolderName(name) {
-  return name.replace(/[/\\:*?"<>|]/g, '').trim().slice(0, 80) || 'Folder';
+  return String(name || '')
+    .replace(/[\u0000-\u001f/\\:*?"<>|]/g, '')
+    .replace(/^[.\s]+/, '')
+    .replace(/[.\s]+$/, '')
+    .slice(0, 80) || 'Folder';
 }
 
-// Scan vault recursively for all note JSON files
-function getAllNotes() {
-  const notes = [];
-  function scan(dir) {
+function readJson(fp) {
+  try { return JSON.parse(fs.readFileSync(fp, 'utf-8')); } catch { return null; }
+}
+
+// Write-then-rename so a crash mid-write can never leave a half-written note.
+function writeJson(fp, data) {
+  const tmp = `${fp}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf-8');
+  fs.renameSync(tmp, fp);
+}
+
+function uniquePath(parentDir, base, ext = '') {
+  let candidate = path.join(parentDir, base + ext);
+  let n = 1;
+  while (fs.existsSync(candidate)) candidate = path.join(parentDir, `${base}_${++n}${ext}`);
+  return candidate;
+}
+
+function isInside(child, parent) {
+  const rel = path.relative(parent, child);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+// ── Vault index ───────────────────────────────────────────────────────────────
+// The vault is a real directory tree and is the single source of truth:
+//   • a sub-directory = a folder (identity lives in <dir>/.foldermeta.json)
+//   • a *.json file   = a note   (its folder is simply the directory it sits in)
+// We keep an id → location index in memory so lookups don't walk the disk, and
+// re-scan only when something changed (our own writes, or edits made out-of-band
+// in Finder / an editor / git, which fs.watch reports).
+
+let index = { notes: new Map(), folders: new Map() };
+let dirty = true;
+const parseCache = new Map(); // filePath → { mtimeMs, size, data }
+
+function readNoteCached(fp) {
+  let st;
+  try { st = fs.statSync(fp); } catch { return null; }
+  const hit = parseCache.get(fp);
+  if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return hit.data;
+  const data = readJson(fp);
+  parseCache.set(fp, { mtimeMs: st.mtimeMs, size: st.size, data });
+  return data;
+}
+
+function scanVault() {
+  const notes = new Map();
+  const folders = new Map();
+  const seenFiles = new Set();
+
+  (function walk(dir, parentId) {
     let entries;
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+
     for (const entry of entries) {
+      if (entry.name.startsWith('.') && entry.name !== META_FILE) continue;
+      const full = path.join(dir, entry.name);
+
       if (entry.isDirectory()) {
-        if (fs.existsSync(path.join(dir, entry.name, '.foldermeta.json'))) {
-          scan(path.join(dir, entry.name));
+        if (entry.name === 'node_modules') continue;
+        const metaPath = path.join(full, META_FILE);
+        let meta = readJson(metaPath);
+        // Adopt folders created by hand (mkdir / Finder / git checkout): the
+        // directory tree is the truth, so a bare directory becomes a folder.
+        if (!meta || !meta.id || folders.has(meta.id)) {
+          const now = new Date().toISOString();
+          meta = { id: generateId(), name: entry.name, parentId: parentId, pinned: false, createdAt: now, updatedAt: now };
+          try { writeJson(metaPath, meta); } catch { continue; }
         }
-      } else if (entry.name.endsWith('.json') && entry.name !== '.foldermeta.json') {
-        try {
-          const data = JSON.parse(fs.readFileSync(path.join(dir, entry.name), 'utf-8'));
-          if (data && data.id) notes.push(data);
-        } catch {}
+        meta = { ...meta, parentId: parentId };      // parent is derived from location, never trusted from disk
+        folders.set(meta.id, { meta, dirPath: full });
+        walk(full, meta.id);
+
+      } else if (entry.name.endsWith('.json') && entry.name !== META_FILE) {
+        const data = readNoteCached(full);
+        if (!data || typeof data.id !== 'string' || notes.has(data.id)) continue;
+        seenFiles.add(full);
+        notes.set(data.id, { note: { ...data, folderId: parentId }, filePath: full, dirPath: dir });
       }
     }
-  }
-  scan(VAULT_DIR);
-  return notes;
+  })(VAULT_DIR, null);
+
+  for (const fp of parseCache.keys()) if (!seenFiles.has(fp)) parseCache.delete(fp);
+  index = { notes, folders };
+  dirty = false;
 }
 
-// Scan vault recursively for all folder metadata (flat list)
-function getAllFolders() {
-  const folders = [];
-  function scan(dir) {
-    let entries;
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const metaPath = path.join(dir, entry.name, '.foldermeta.json');
-      if (!fs.existsSync(metaPath)) continue;
-      try {
-        const meta = JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
-        if (meta && meta.id) { folders.push(meta); scan(path.join(dir, entry.name)); }
-      } catch {}
-    }
-  }
-  scan(VAULT_DIR);
-  return folders;
+function ensureIndex() { if (dirty) scanVault(); }
+function invalidate()  { dirty = true; }
+
+function findNote(id) {
+  ensureIndex();
+  let hit = index.notes.get(id);
+  if (!hit) { scanVault(); hit = index.notes.get(id); }     // self-heal after out-of-band edits
+  return hit || null;
 }
 
-// Find folder by ID — returns { meta, dirPath } or null
-function findFolderById(id) {
-  let result = null;
-  function scan(dir) {
-    if (result) return;
-    let entries;
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
-      if (result || !entry.isDirectory()) continue;
-      const metaPath = path.join(dir, entry.name, '.foldermeta.json');
-      if (!fs.existsSync(metaPath)) continue;
-      try {
-        const meta = JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
-        if (meta && meta.id === id) { result = { meta, dirPath: path.join(dir, entry.name) }; return; }
-        scan(path.join(dir, entry.name));
-      } catch {}
-    }
-  }
-  scan(VAULT_DIR);
-  return result;
+function findFolder(id) {
+  ensureIndex();
+  let hit = index.folders.get(id);
+  if (!hit) { scanVault(); hit = index.folders.get(id); }
+  return hit || null;
 }
 
-// Find note by ID anywhere in vault — returns { note, filePath } or null
-function findNoteInVault(id) {
-  let result = null;
-  function scan(dir) {
-    if (result) return;
-    const filePath = path.join(dir, `${id}.json`);
-    if (fs.existsSync(filePath)) {
-      try { result = { note: JSON.parse(fs.readFileSync(filePath, 'utf-8')), filePath }; return; } catch {}
-    }
-    let entries;
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
-      if (result || !entry.isDirectory()) continue;
-      if (fs.existsSync(path.join(dir, entry.name, '.foldermeta.json'))) scan(path.join(dir, entry.name));
-    }
-  }
-  scan(VAULT_DIR);
-  return result;
+function dirForFolderId(folderId) {
+  if (!folderId) return VAULT_DIR;
+  const f = findFolder(folderId);
+  return f ? f.dirPath : null;
+}
+
+function watchVault() {
+  try {
+    let timer = null;
+    fs.watch(VAULT_DIR, { recursive: true }, () => {
+      clearTimeout(timer);
+      timer = setTimeout(invalidate, 150);
+    }).on('error', () => {});
+  } catch { /* recursive watch unsupported — lookups still self-heal on a miss */ }
 }
 
 // ── One-time migration from flat notes/ + folders/ to vault/ ──────────────────
@@ -118,17 +169,14 @@ function migrateToVault() {
     for (const file of fs.readdirSync(FOLDERS_DIR).filter(f => f.endsWith('.json'))) {
       try {
         const f = JSON.parse(fs.readFileSync(path.join(FOLDERS_DIR, file), 'utf-8'));
-        const base = sanitizeFolderName(f.name);
-        let dir = path.join(VAULT_DIR, base);
-        let n = 1;
-        while (fs.existsSync(dir)) dir = path.join(VAULT_DIR, `${base}_${++n}`);
+        const dir = uniquePath(VAULT_DIR, sanitizeFolderName(f.name));
         fs.mkdirSync(dir, { recursive: true });
         const meta = {
           id: f.id, name: f.name, parentId: null, pinned: f.pinned || false,
           createdAt: f.createdAt || new Date().toISOString(),
           updatedAt: f.createdAt || new Date().toISOString(),
         };
-        fs.writeFileSync(path.join(dir, '.foldermeta.json'), JSON.stringify(meta, null, 2), 'utf-8');
+        writeJson(path.join(dir, META_FILE), meta);
         folderDirMap[f.id] = dir;
       } catch (e) { console.error('[Notes] Migration folder error:', e.message); }
     }
@@ -148,85 +196,173 @@ function migrateToVault() {
   console.log('[Notes] Migration complete.');
 }
 
-// ── Startup ───────────────────────────────────────────────────────────────────
+// ── Tasks are notes ───────────────────────────────────────────────────────────
+// A task is an ordinary note file that carries a `task` object (status, priority,
+// due date …). Its body — the whole write-up — is the note content, so it is
+// readable and editable in the Notes app too. Every task note lives in one
+// built-in vault folder (meta.system === 'tasks'), created on demand.
 
-if (!fs.existsSync(VAULT_DIR)) {
-  migrateToVault();
-} else {
-  fs.mkdirSync(VAULT_DIR, { recursive: true });
+const LEGACY_TASKS_DIR = path.join(__dirname, 'tasks');       // old one-file-per-task store (migration source)
+const COLUMNS_FILE     = path.join(__dirname, 'task-columns.json');
+const DEFAULT_TASK     = { status: 'not_started', priority: '', dueDate: '', assignee: '', taskType: 'task', effortLevel: '' };
+
+function tasksFolder() {
+  ensureIndex();
+  for (const h of index.folders.values()) if (h.meta.system === 'tasks') return h;
+  const now = new Date().toISOString();
+  const dir = uniquePath(VAULT_DIR, 'Tasks');
+  fs.mkdirSync(dir, { recursive: true });
+  const meta = { id: generateId(), name: 'Tasks', parentId: null, pinned: true, system: 'tasks', createdAt: now, updatedAt: now };
+  writeJson(path.join(dir, META_FILE), meta);
+  scanVault();
+  return index.folders.get(meta.id);
 }
 
-app.use(express.json());
+// Only accept the shapes the UI produces; anything else is dropped or defaulted.
+function sanitizeTask(input, base = DEFAULT_TASK) {
+  const t = { ...DEFAULT_TASK, ...base };
+  const str = (v, max) => String(v ?? '').trim().slice(0, max);
+  if ('status' in input)      t.status      = str(input.status, 64) || t.status;
+  if ('priority' in input)    t.priority    = ['high', 'medium', 'low'].includes(input.priority) ? input.priority : '';
+  if ('dueDate' in input)     t.dueDate     = /^\d{4}-\d{2}-\d{2}$/.test(input.dueDate || '') ? input.dueDate : '';
+  if ('assignee' in input)    t.assignee    = str(input.assignee, 80);
+  if ('taskType' in input)    t.taskType    = str(input.taskType, 40).replace(/[^\w -]/g, '') || t.taskType;
+  if ('effortLevel' in input) t.effortLevel = ({ low: 'small', high: 'large' })[input.effortLevel] || (['small', 'medium', 'large'].includes(input.effortLevel) ? input.effortLevel : '');
+  return t;
+}
+
+const escHtml = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// One-time: move tasks/<id>.json (the old separate store) into Tasks-folder notes.
+// Same ids, so nothing dangles; originals stay on disk, a marker stops it re-running.
+function migrateLegacyTasks() {
+  const marker = path.join(LEGACY_TASKS_DIR, '.migrated-to-vault');
+  if (!fs.existsSync(LEGACY_TASKS_DIR) || fs.existsSync(marker)) return;
+  const files = fs.readdirSync(LEGACY_TASKS_DIR).filter(f => f.endsWith('.json'));
+  if (!files.length) return;
+  const dest = tasksFolder().dirPath;
+  let moved = 0;
+  for (const f of files) {
+    const t = readJson(path.join(LEGACY_TASKS_DIR, f));
+    if (!t || !t.id || index.notes.has(t.id)) continue;
+    const body = (t.description || '').trim();
+    const folderId = tasksFolder().meta.id;
+    writeJson(path.join(dest, `${t.id}.json`), {
+      id: t.id, title: t.title || 'Untitled task',
+      content: body ? `<div>${escHtml(body).replace(/\r?\n/g, '<br>')}</div>` : '',
+      color: null, tag: '', folderId, starred: false, archived: false, trashed: false,
+      createdAt: t.createdAt || new Date().toISOString(), updatedAt: t.updatedAt || t.createdAt || new Date().toISOString(),
+      task: sanitizeTask(t, DEFAULT_TASK),
+    });
+    moved++;
+  }
+  fs.writeFileSync(marker, `Migrated ${moved} task(s) into the vault Tasks folder on ${new Date().toISOString()}\n`);
+  invalidate();
+  console.log(`[Notes] Migrated ${moved} task(s) into vault/${path.basename(tasksFolder().dirPath)}/`);
+}
+
+// ── Startup ───────────────────────────────────────────────────────────────────
+
+if (!fs.existsSync(VAULT_DIR)) migrateToVault();
+fs.mkdirSync(VAULT_DIR, { recursive: true });
+scanVault();
+tasksFolder();
+migrateLegacyTasks();
+watchVault();
+
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ── Notes API ─────────────────────────────────────────────────────────────────
 
+const NOTE_FIELDS = ['title', 'content', 'color', 'tag', 'starred', 'archived', 'trashed', 'folderId'];
+
 app.get('/api/notes', (_req, res) => {
   try {
-    const notes = getAllNotes();
+    ensureIndex();
+    const notes = [...index.notes.values()].map(h => h.note);
     notes.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
     res.json(notes);
   } catch { res.status(500).json({ error: 'Failed to read notes' }); }
 });
 
 app.get('/api/notes/:id', (req, res) => {
-  const found = findNoteInVault(req.params.id);
-  if (!found) return res.status(404).json({ error: 'Note not found' });
-  res.json(found.note);
+  const hit = findNote(req.params.id);
+  if (!hit) return res.status(404).json({ error: 'Note not found' });
+  res.json(hit.note);
 });
 
 app.post('/api/notes', (req, res) => {
   const { title, content } = req.body;
   if (!title && !content) return res.status(400).json({ error: 'Title or content is required' });
 
+  const isTask = req.body.task && typeof req.body.task === 'object';
+  // A task with no explicit folder goes to the built-in Tasks folder
+  const folderId = req.body.folderId || (isTask ? tasksFolder().meta.id : null);
+  const targetDir = dirForFolderId(folderId);
+  if (!targetDir) return res.status(404).json({ error: 'Folder not found' });
+
   const id = generateId();
   const now = new Date().toISOString();
   const note = {
     id, title: title || 'Untitled', content: content || '',
     color: req.body.color || null, tag: req.body.tag || '',
-    folderId: req.body.folderId || null,
+    folderId,
     starred: false, archived: false, trashed: false,
     createdAt: now, updatedAt: now,
   };
+  if (isTask) note.task = sanitizeTask(req.body.task);
 
-  let targetDir = VAULT_DIR;
-  if (note.folderId) {
-    const folder = findFolderById(note.folderId);
-    if (folder) targetDir = folder.dirPath;
-  }
-
-  fs.writeFileSync(path.join(targetDir, `${id}.json`), JSON.stringify(note, null, 2), 'utf-8');
-  res.status(201).json(note);
+  try {
+    writeJson(path.join(targetDir, `${id}.json`), note);
+    invalidate();
+    res.status(201).json(note);
+  } catch { res.status(500).json({ error: 'Failed to create note' }); }
 });
 
 app.put('/api/notes/:id', (req, res) => {
-  const found = findNoteInVault(req.params.id);
-  if (!found) return res.status(404).json({ error: 'Note not found' });
+  const hit = findNote(req.params.id);
+  if (!hit) return res.status(404).json({ error: 'Note not found' });
 
-  const { note, filePath } = found;
-  const updated = { ...note, ...req.body, id: note.id, createdAt: note.createdAt, updatedAt: new Date().toISOString() };
-  const oldFolderId = note.folderId || null;
-  const newFolderId = (updated.folderId !== undefined ? updated.folderId : oldFolderId) || null;
+  const { note, filePath, dirPath } = hit;
+  const patch = {};
+  for (const k of NOTE_FIELDS) if (k in req.body) patch[k] = req.body[k];
 
-  if (oldFolderId !== newFolderId) {
-    let newDir = VAULT_DIR;
-    if (newFolderId) {
-      const newFolder = findFolderById(newFolderId);
-      if (!newFolder) return res.status(404).json({ error: 'Target folder not found' });
-      newDir = newFolder.dirPath;
+  let newFolderId = ('folderId' in patch ? patch.folderId : note.folderId) || null;
+  const updated = { ...note, ...patch, id: note.id, createdAt: note.createdAt, updatedAt: new Date().toISOString() };
+
+  // `task: {…}` edits the task fields; `task: null` turns it back into a plain note.
+  if ('task' in req.body) {
+    if (req.body.task && typeof req.body.task === 'object') {
+      updated.task = sanitizeTask(req.body.task, note.task || DEFAULT_TASK);
+      // Becoming a task files the note in the Tasks folder (unless told otherwise)
+      if (!note.task && !('folderId' in patch)) newFolderId = tasksFolder().meta.id;
+    } else {
+      delete updated.task;
     }
-    fs.writeFileSync(path.join(newDir, `${req.params.id}.json`), JSON.stringify(updated, null, 2), 'utf-8');
-    try { fs.unlinkSync(filePath); } catch {}
-  } else {
-    fs.writeFileSync(filePath, JSON.stringify(updated, null, 2), 'utf-8');
   }
-  res.json(updated);
+  updated.folderId = newFolderId;
+
+  try {
+    const newDir = newFolderId === (note.folderId || null) ? dirPath : dirForFolderId(newFolderId);
+    if (!newDir) return res.status(404).json({ error: 'Target folder not found' });
+
+    if (newDir !== dirPath) {
+      writeJson(path.join(newDir, `${note.id}.json`), updated);
+      try { fs.unlinkSync(filePath); } catch {}
+    } else {
+      writeJson(filePath, updated);
+    }
+    invalidate();
+    res.json(updated);
+  } catch { res.status(500).json({ error: 'Failed to save note' }); }
 });
 
 app.delete('/api/notes/:id', (req, res) => {
-  const found = findNoteInVault(req.params.id);
-  if (!found) return res.status(404).json({ error: 'Note not found' });
-  try { fs.unlinkSync(found.filePath); } catch {}
+  const hit = findNote(req.params.id);
+  if (!hit) return res.status(404).json({ error: 'Note not found' });
+  try { fs.unlinkSync(hit.filePath); } catch {}
+  invalidate();
   res.json({ success: true });
 });
 
@@ -234,7 +370,8 @@ app.delete('/api/notes/:id', (req, res) => {
 
 app.get('/api/folders', (_req, res) => {
   try {
-    const folders = getAllFolders();
+    ensureIndex();
+    const folders = [...index.folders.values()].map(h => h.meta);
     folders.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
     res.json(folders);
   } catch { res.status(500).json({ error: 'Failed to read folders' }); }
@@ -242,77 +379,111 @@ app.get('/api/folders', (_req, res) => {
 
 app.post('/api/folders', (req, res) => {
   const { name, parentId = null, pinned = false } = req.body;
-  if (!name) return res.status(400).json({ error: 'Name is required' });
+  if (!name || !String(name).trim()) return res.status(400).json({ error: 'Name is required' });
 
-  let parentDir = VAULT_DIR;
-  if (parentId) {
-    const parent = findFolderById(parentId);
-    if (!parent) return res.status(404).json({ error: 'Parent folder not found' });
-    parentDir = parent.dirPath;
-  }
+  const parentDir = dirForFolderId(parentId);
+  if (!parentDir) return res.status(404).json({ error: 'Parent folder not found' });
 
   const id = generateId();
   const now = new Date().toISOString();
-  const base = sanitizeFolderName(name);
-  let realPath = path.join(parentDir, base);
-  let n = 1;
-  while (fs.existsSync(realPath)) realPath = path.join(parentDir, `${base}_${++n}`);
+  const realPath = uniquePath(parentDir, sanitizeFolderName(name));
 
   try {
     fs.mkdirSync(realPath, { recursive: true });
-    const folder = { id, name, parentId: parentId || null, pinned: !!pinned, createdAt: now, updatedAt: now };
-    fs.writeFileSync(path.join(realPath, '.foldermeta.json'), JSON.stringify(folder, null, 2), 'utf-8');
+    const folder = { id, name: String(name).trim(), parentId: parentId || null, pinned: !!pinned, createdAt: now, updatedAt: now };
+    writeJson(path.join(realPath, META_FILE), folder);
+    invalidate();
     res.status(201).json(folder);
   } catch { res.status(500).json({ error: 'Failed to create folder' }); }
 });
 
+// Rename, pin/unpin and — new — move a folder (change parentId) in one call.
 app.put('/api/folders/:id', (req, res) => {
-  const folder = findFolderById(req.params.id);
-  if (!folder) return res.status(404).json({ error: 'Folder not found' });
+  const hit = findFolder(req.params.id);
+  if (!hit) return res.status(404).json({ error: 'Folder not found' });
 
-  const { meta, dirPath } = folder;
-  const updated = { ...meta, ...req.body, id: meta.id, parentId: meta.parentId, createdAt: meta.createdAt, updatedAt: new Date().toISOString() };
-
+  const { meta, dirPath } = hit;
+  const body = req.body || {};
   let finalDir = dirPath;
-  if (req.body.name && req.body.name !== meta.name) {
-    const parentDir = path.dirname(dirPath);
-    const base = sanitizeFolderName(req.body.name);
-    let newDir = path.join(parentDir, base);
-    let n = 1;
-    while (fs.existsSync(newDir) && newDir !== dirPath) newDir = path.join(parentDir, `${base}_${++n}`);
-    if (newDir !== dirPath) { fs.renameSync(dirPath, newDir); finalDir = newDir; }
-  }
+  const updated = { ...meta, updatedAt: new Date().toISOString() };
 
-  fs.writeFileSync(path.join(finalDir, '.foldermeta.json'), JSON.stringify(updated, null, 2), 'utf-8');
-  res.json(updated);
-});
+  try {
+    // Move
+    if ('parentId' in body && (body.parentId || null) !== (meta.parentId || null)) {
+      const targetParentDir = dirForFolderId(body.parentId || null);
+      if (!targetParentDir) return res.status(404).json({ error: 'Target folder not found' });
+      if (isInside(targetParentDir, dirPath)) return res.status(400).json({ error: 'Cannot move a folder into itself' });
+      const dest = uniquePath(targetParentDir, path.basename(dirPath));
+      fs.renameSync(dirPath, dest);
+      finalDir = dest;
+      updated.parentId = body.parentId || null;
+    }
 
-app.delete('/api/folders/:id', (req, res) => {
-  const folder = findFolderById(req.params.id);
-  if (!folder) return res.status(404).json({ error: 'Folder not found' });
-
-  // Move all notes inside (recursively) to vault root before deleting
-  function extractNotes(dir) {
-    let entries;
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
-      if (entry.isDirectory()) {
-        if (fs.existsSync(path.join(dir, entry.name, '.foldermeta.json'))) extractNotes(path.join(dir, entry.name));
-      } else if (entry.name.endsWith('.json') && entry.name !== '.foldermeta.json') {
-        try {
-          const src = path.join(dir, entry.name);
-          const note = JSON.parse(fs.readFileSync(src, 'utf-8'));
-          note.folderId = null;
-          const dst = path.join(VAULT_DIR, entry.name);
-          if (!fs.existsSync(dst)) fs.writeFileSync(dst, JSON.stringify(note, null, 2), 'utf-8');
-        } catch {}
+    // Rename
+    if (typeof body.name === 'string' && body.name.trim() && body.name.trim() !== meta.name) {
+      updated.name = body.name.trim();
+      const parentDir = path.dirname(finalDir);
+      const base = sanitizeFolderName(updated.name);
+      if (base !== path.basename(finalDir)) {
+        const dest = uniquePath(parentDir, base);
+        fs.renameSync(finalDir, dest);
+        finalDir = dest;
       }
     }
-  }
 
-  extractNotes(folder.dirPath);
-  try { fs.rmSync(folder.dirPath, { recursive: true, force: true }); } catch {}
-  res.json({ success: true });
+    if ('pinned' in body) updated.pinned = !!body.pinned;
+
+    writeJson(path.join(finalDir, META_FILE), updated);
+    invalidate();
+    res.json(updated);
+  } catch { res.status(500).json({ error: 'Failed to update folder' }); }
+});
+
+// Deleting a folder never destroys content: everything inside (notes, sub-folders,
+// any other files) is lifted into the folder's parent, then the empty shell is removed.
+app.delete('/api/folders/:id', (req, res) => {
+  const hit = findFolder(req.params.id);
+  if (!hit) return res.status(404).json({ error: 'Folder not found' });
+
+  const { meta, dirPath } = hit;
+  if (meta.system) return res.status(400).json({ error: 'The Tasks folder is built in and can’t be deleted' });
+  const parentId = meta.parentId || null;
+  const parentDir = path.dirname(dirPath);
+  let moved = 0;
+
+  try {
+    for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+      if (entry.name === META_FILE) continue;
+      const src = path.join(dirPath, entry.name);
+      if (entry.name === '.DS_Store') { fs.rmSync(src, { force: true }); continue; }
+
+      if (entry.isDirectory()) {
+        const dst = uniquePath(parentDir, entry.name);
+        fs.renameSync(src, dst);
+        const m = readJson(path.join(dst, META_FILE));
+        if (m) writeJson(path.join(dst, META_FILE), { ...m, parentId });
+        moved++;
+      } else if (entry.name.endsWith('.json')) {
+        const data = readJson(src);
+        if (data && data.id) {
+          const dst = path.join(parentDir, entry.name);
+          writeJson(fs.existsSync(dst) ? uniquePath(parentDir, path.basename(entry.name, '.json'), '.json') : dst, { ...data, folderId: parentId });
+          fs.unlinkSync(src);
+          moved++;
+          continue;
+        }
+        fs.renameSync(src, uniquePath(parentDir, path.basename(entry.name, '.json'), '.json'));
+      } else {
+        const ext = path.extname(entry.name);
+        fs.renameSync(src, uniquePath(parentDir, path.basename(entry.name, ext), ext));
+      }
+    }
+    if (fs.readdirSync(dirPath).some(n => n !== META_FILE)) throw new Error('folder not empty');
+    fs.rmSync(path.join(dirPath, META_FILE), { force: true });
+    fs.rmdirSync(dirPath);
+    invalidate();
+    res.json({ success: true, movedTo: parentId, moved });
+  } catch { invalidate(); res.status(500).json({ error: 'Failed to delete folder' }); }
 });
 
 // ── Tags API ──────────────────────────────────────────────────────────────────
@@ -366,60 +537,33 @@ app.delete('/api/tags/:id', (req, res) => {
   res.json({ success: true, removed });
 });
 
-// ── Tasks API ─────────────────────────────────────────────────────────────────
+// ── Task board columns (statuses) ────────────────────────────────────────────
+// Task data itself lives in the notes API (notes with a `task` field). Only the
+// ordered list of statuses is kept separately, so it survives clearing the browser.
 
-const TASKS_DIR = path.join(__dirname, 'tasks');
-if (!fs.existsSync(TASKS_DIR)) fs.mkdirSync(TASKS_DIR, { recursive: true });
+const DEFAULT_COLUMNS = [
+  { id: 'not_started', label: 'Not started', dot: '#9ca3af', isDefault: true },
+  { id: 'in_progress', label: 'In progress', dot: '#3b82f6', isDefault: true },
+  { id: 'done',        label: 'Done',        dot: '#22c55e', isDefault: true },
+];
 
-function readTask(id) {
-  const fp = path.join(TASKS_DIR, `${id}.json`);
-  if (!fs.existsSync(fp)) return null;
-  return JSON.parse(fs.readFileSync(fp, 'utf-8'));
-}
-function writeTask(id, data) { fs.writeFileSync(path.join(TASKS_DIR, `${id}.json`), JSON.stringify(data, null, 2), 'utf-8'); }
-
-app.get('/api/tasks', (_req, res) => {
-  try {
-    const tasks = fs.readdirSync(TASKS_DIR).filter(f => f.endsWith('.json'))
-      .map(f => readTask(f.replace('.json', ''))).filter(Boolean);
-    tasks.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    res.json(tasks);
-  } catch { res.status(500).json({ error: 'Failed to read tasks' }); }
+app.get('/api/task-columns', (_req, res) => {
+  const saved = readJson(COLUMNS_FILE);
+  res.json(Array.isArray(saved) && saved.length ? saved : DEFAULT_COLUMNS);
 });
 
-app.get('/api/tasks/:id', (req, res) => {
-  const task = readTask(req.params.id);
-  if (!task) return res.status(404).json({ error: 'Task not found' });
-  res.json(task);
-});
-
-app.post('/api/tasks', (req, res) => {
-  const id = generateId();
-  const now = new Date().toISOString();
-  const task = {
-    id, title: req.body.title || 'New task', status: req.body.status || 'not_started',
-    assignee: req.body.assignee || '', dueDate: req.body.dueDate || '',
-    priority: req.body.priority || 'medium', taskType: req.body.taskType || 'feature_request',
-    description: req.body.description || '', effortLevel: req.body.effortLevel || 'medium',
-    createdAt: now, updatedAt: now,
-  };
-  writeTask(id, task);
-  res.status(201).json(task);
-});
-
-app.put('/api/tasks/:id', (req, res) => {
-  const existing = readTask(req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Task not found' });
-  const updated = { ...existing, ...req.body, id: existing.id, createdAt: existing.createdAt, updatedAt: new Date().toISOString() };
-  writeTask(req.params.id, updated);
-  res.json(updated);
-});
-
-app.delete('/api/tasks/:id', (req, res) => {
-  const fp = path.join(TASKS_DIR, `${req.params.id}.json`);
-  if (!fs.existsSync(fp)) return res.status(404).json({ error: 'Task not found' });
-  fs.unlinkSync(fp);
-  res.json({ success: true });
+app.put('/api/task-columns', (req, res) => {
+  const cols = Array.isArray(req.body) ? req.body : null;
+  if (!cols || !cols.length || cols.length > 24) return res.status(400).json({ error: 'Invalid columns' });
+  const clean = cols.map(c => ({
+    id: String(c.id || '').replace(/[^\w-]/g, '').slice(0, 64),
+    label: String(c.label || '').trim().slice(0, 40) || 'Untitled',
+    dot: /^#[0-9a-f]{3,8}$/i.test(c.dot || '') ? c.dot : '#9ca3af',
+    isDefault: !!c.isDefault,
+  })).filter(c => c.id);
+  if (!clean.some(c => c.id === 'done')) return res.status(400).json({ error: 'A "done" column is required' });
+  writeJson(COLUMNS_FILE, clean);
+  res.json(clean);
 });
 
 app.listen(PORT, () => {

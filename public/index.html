@@ -72,6 +72,13 @@
     <!-- ── Notes section ───────────────────── -->
     <div id="notesSection">
 
+      <!-- Search / quick switcher -->
+      <button class="sidebar-search" id="btnPalette" title="Search everything (⌘K)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Search</span>
+        <kbd>⌘K</kbd>
+      </button>
+
       <!-- Quick nav -->
       <nav class="quick-nav" id="quickNav">
         <button class="qnav-item" data-quick="starred">
@@ -97,24 +104,47 @@
 
       <div class="sidebar-divider"></div>
 
-      <!-- Pinned folders -->
-      <div class="sidebar-block">
+      <!-- Pinned folders (shortcut list — hidden when nothing is pinned) -->
+      <div class="sidebar-block hidden" id="pinnedBlock">
         <div class="sidebar-block-head"><span>Pinned</span></div>
-        <div class="folder-tree" id="folderTree"></div>
+        <div class="pinned-list" id="pinnedList"></div>
       </div>
 
-      <div class="sidebar-divider"></div>
+      <!-- Vault explorer: the real folder tree -->
+      <div class="sidebar-block sidebar-block--tree">
+        <div class="sidebar-block-head sidebar-block-head--actions">
+          <span>Vault</span>
+          <span class="sbh-actions">
+            <button class="sbh-btn" id="btnTreeNewFolder" title="New folder (⌘⇧N)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+            </button>
+            <button class="sbh-btn" id="btnTreeCollapse" title="Collapse all">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6" transform="translate(0 0)"/></svg>
+            </button>
+          </span>
+        </div>
+        <div class="ftree" id="folderTree"></div>
+      </div>
+
+      <div class="sidebar-divider sidebar-divider--recent"></div>
 
       <!-- Recent notes -->
-      <div class="sidebar-block sidebar-block--grow">
-        <div class="sidebar-block-head"><span>Recent Notes</span></div>
+      <div class="sidebar-block sidebar-block--recent">
+        <div class="sidebar-block-head"><span>Recent</span></div>
         <div class="recent-list" id="recentList"></div>
       </div>
     </div>
 
-    <!-- ── Tasks sidebar section ────────────── -->
+    <!-- ── Tasks sidebar section: smart lists + statuses ─────── -->
     <div id="tasksSidebarSection" class="hidden">
-      <div class="tasks-sidebar-stats" id="tasksSidebarStats"></div>
+      <div class="tsb-progress-card" id="tsbProgress"></div>
+      <nav class="quick-nav tsb-nav" id="tasksSmartNav"></nav>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-block">
+        <div class="sidebar-block-head"><span>Status</span></div>
+        <nav class="quick-nav tsb-nav tsb-nav--status" id="tasksStatusNav"></nav>
+      </div>
+      <div class="tsb-hint">Every task is a note in the <button class="tsb-link" id="tsbOpenFolder">Tasks folder</button> — open it from either side.</div>
     </div>
 
   </aside>
@@ -137,6 +167,11 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="16" height="16" rx="2"/><polyline points="9 11 11 13 15 9"/></svg>
             Select
           </button>
+          <select class="sort-select" id="sortSelect" title="Sort by">
+            <option value="modified">Modified</option>
+            <option value="name">Name</option>
+            <option value="created">Created</option>
+          </select>
           <div class="view-toggle" id="viewToggle">
             <button class="view-toggle-btn active" data-vmode="card" title="Card view">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -177,14 +212,15 @@
       <div class="home-sections" id="homeSections"></div>
     </div>
 
-    <!-- Editor -->
+    <!-- Editor: a Notion-style page — big title, properties, free-flowing blocks -->
     <div class="editor hidden" id="editor">
-      <!-- Top bar: title + save + delete -->
+
+      <!-- Slim top bar: back · where this note lives · status · actions -->
       <div class="editor-bar">
-        <button class="icon-btn" id="btnBackHome" title="Back to notes">
+        <button class="icon-btn" id="btnBackHome" title="Back">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
-        <input type="text" id="noteTitle" class="note-title-bar" placeholder="Untitled" maxlength="120" />
+        <div class="editor-crumbs" id="editorCrumbs"></div>
         <div class="bar-right">
           <span class="save-badge" id="saveStatus"></span>
           <button class="icon-btn" id="btnEditorStar" title="Star note">
@@ -204,91 +240,12 @@
         </div>
       </div>
 
-      <!-- Format bar: Bold / Italic / Strike + extras -->
-      <div class="format-bar" id="formatBar">
-        <div class="fmt-group">
-          <button class="fmt-btn" data-cmd="bold" title="Bold (⌘B)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/>
-            </svg>
-          </button>
-          <button class="fmt-btn" data-cmd="italic" title="Italic (⌘I)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/>
-            </svg>
-          </button>
-          <button class="fmt-btn" data-cmd="strikeThrough" title="Strikethrough (⌘⇧X)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"/>
-              <path d="M16 6C16 6 14.5 4 12 4C9.5 4 7 5.5 7 8C7 10.5 9 11.5 12 12C15 12.5 17 13.5 17 16C17 18.5 14.5 20 12 20C9.5 20 8 18 8 18"/>
-            </svg>
-          </button>
-          <button class="fmt-btn" data-cmd="underline" title="Underline (⌘U)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="fmt-divider"></div>
-
-        <div class="fmt-group">
-          <button class="fmt-btn" data-cmd="insertUnorderedList" title="Bullet list">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/>
-              <circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/>
-              <circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/>
-              <circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/>
-            </svg>
-          </button>
-          <button class="fmt-btn" data-cmd="insertOrderedList" title="Numbered list">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/>
-              <path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="fmt-divider"></div>
-
-        <div class="fmt-group">
-          <button class="fmt-btn" data-cmd="justifyLeft" title="Align left">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/>
-            </svg>
-          </button>
-          <button class="fmt-btn" data-cmd="justifyCenter" title="Align center">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
-            </svg>
-          </button>
-          <button class="fmt-btn" data-cmd="justifyRight" title="Align right">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="fmt-divider"></div>
-
-        <div class="fmt-group">
-          <button class="fmt-btn" data-cmd="outdent" title="Decrease indent">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="3" y2="12"/>
-              <line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/>
-            </svg>
-          </button>
-          <button class="fmt-btn" data-cmd="indent" title="Increase indent">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="7" y2="12"/>
-              <line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
       <div class="editor-body" id="editorBody">
-        <div id="noteContent" class="note-content" contenteditable="true" data-placeholder="Start writing…" spellcheck="true"></div>
+        <div class="note-page" id="notePage">
+          <textarea id="noteTitle" class="note-title-big" rows="1" placeholder="Untitled" maxlength="120" spellcheck="true"></textarea>
+          <div class="note-props" id="noteProps"></div>
+          <div id="noteContent" class="note-content" contenteditable="true" data-placeholder="Type “/” for blocks, or just start writing…" spellcheck="true"></div>
+        </div>
       </div>
 
       <footer class="editor-footer" id="editorFooter"></footer>
@@ -298,32 +255,91 @@
 
   <!-- Tasks view ──────────────────────────── -->
   <div class="tasks-view hidden" id="tasksView">
-    <div class="tracker-container">
 
-      <!-- Header -->
-      <div class="tracker-header">
-        <div class="tracker-header-left">
-          <h1 class="tracker-title">Tasks</h1>
-          <span class="tracker-task-count" id="trackerTaskCount"></span>
+    <section class="tasks-main" id="tasksMain">
+      <header class="tasks-head">
+        <div class="tasks-title-wrap">
+          <h1 class="tasks-title" id="tasksTitle">All tasks</h1>
+          <span class="tasks-subtitle" id="tasksSubtitle"></span>
         </div>
-        <div class="tracker-header-right">
+        <div class="tasks-tools">
           <div class="task-search-wrap">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="taskSearchInput" placeholder="Search tasks…" autocomplete="off" />
           </div>
-          <button class="btn-new-task" id="btnNewTask">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <label class="tool-select" title="Group by">
+            <select id="taskGroupSelect">
+              <option value="status">Group: Status</option>
+              <option value="priority">Group: Priority</option>
+              <option value="none">No grouping</option>
+            </select>
+          </label>
+          <label class="tool-select" title="Sort by">
+            <select id="taskSortSelect">
+              <option value="updated">Sort: Updated</option>
+              <option value="due">Sort: Due date</option>
+              <option value="priority">Sort: Priority</option>
+              <option value="created">Sort: Created</option>
+              <option value="title">Sort: Title</option>
+            </select>
+          </label>
+          <div class="view-toggle" id="taskViewToggle">
+            <button class="view-toggle-btn active" data-tview="list" title="List">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+            <button class="view-toggle-btn" data-tview="board" title="Board">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/></svg>
+            </button>
+          </div>
+          <button class="btn-primary" id="btnNewTask">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             New task
           </button>
         </div>
+      </header>
+
+      <div class="tasks-quickadd" id="tasksQuickAdd">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <input type="text" id="taskQuickInput" placeholder="Add a task and press Enter…" autocomplete="off" maxlength="160" />
+        <kbd>↵</kbd>
       </div>
 
-      <!-- Board -->
-      <div class="tracker-board-wrap">
-        <div class="tracker-board" id="taskBoard"></div>
+      <div class="tasks-body" id="tasksBody"></div>
+    </section>
+
+    <!-- Right-hand preview: the task's properties and its full note -->
+    <aside class="task-panel hidden" id="taskPanel" aria-label="Task details">
+      <div class="tp-resize" id="tpResize" title="Drag to resize"></div>
+
+      <div class="tp-top">
+        <div class="tp-nav">
+          <button class="icon-btn tp-ico" id="tpPrev" title="Previous task (↑)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+          <button class="icon-btn tp-ico" id="tpNext" title="Next task (↓)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <div class="tp-crumb" id="tpCrumb"></div>
+        <div class="tp-actions">
+          <span class="save-badge" id="tpSaveStatus"></span>
+          <button class="tp-btn" id="tpOpenNote" title="Open this task's note in the Notes app">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Notes
+          </button>
+          <button class="icon-btn tp-ico" id="tpMenu" title="More"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+          <button class="icon-btn tp-ico" id="tpClose" title="Close (Esc)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
       </div>
 
-    </div>
+      <div class="tp-scroll" id="tpScroll">
+        <div class="tp-page">
+          <input type="text" class="tp-title" id="tpTitle" placeholder="Untitled task" maxlength="160" />
+          <div class="tp-props" id="tpProps"></div>
+
+          <div class="tp-divider"><span>Notes</span></div>
+          <div class="note-content tp-content" id="tpContent" contenteditable="true" data-placeholder="Write the full notes for this task — type “/” for blocks…" spellcheck="true"></div>
+        </div>
+      </div>
+
+      <div class="tp-foot" id="tpFoot"></div>
+    </aside>
   </div><!-- /tasksView -->
 
   </main>
@@ -404,6 +420,11 @@
             <span class="font-sample" style="font-family:'Inter',sans-serif">Aa</span>
             <span class="font-name">Inter</span>
             <span class="font-desc">Clean sans-serif</span>
+          </button>
+          <button class="font-card" data-font="sfpro">
+            <span class="font-sample" style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;font-weight:500">Aa</span>
+            <span class="font-name">SF Pro</span>
+            <span class="font-desc">Apple system font</span>
           </button>
           <button class="font-card" data-font="manrope">
             <span class="font-sample" style="font-family:'Manrope',sans-serif;font-weight:600">Aa</span>
@@ -542,13 +563,33 @@
         </svg>
       </div>
       <h3 id="deleteModalTitle">Delete this folder?</h3>
-      <p id="deleteModalBody">Notes inside will be unfiled, not deleted.</p>
+      <p id="deleteModalBody">Everything inside moves up one level — nothing is lost.</p>
       <div class="modal-actions">
         <button class="btn-ghost" id="btnCancelDelete">Cancel</button>
         <button class="btn-danger" id="btnConfirmDelete">Delete folder</button>
       </div>
     </div>
   </div>
+
+  <!-- ── Command palette (⌘K) ───────────────── -->
+  <div class="palette-overlay hidden" id="paletteOverlay">
+    <div class="palette" role="dialog" aria-label="Search">
+      <div class="palette-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="paletteInput" placeholder="Search notes and folders…" autocomplete="off" spellcheck="false" />
+        <kbd>esc</kbd>
+      </div>
+      <div class="palette-results" id="paletteResults"></div>
+      <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+    </div>
+  </div>
+
+  <!-- ── Rich-text helpers: floating selection toolbar + "/" block menu ── -->
+  <div class="ftool hidden" id="ftool"></div>
+  <div class="slash-menu hidden" id="slashMenu"></div>
+
+  <!-- ── Toasts (with Undo) ─────────────────── -->
+  <div class="toast-stack" id="toastStack"></div>
 
   <script src="app.js"></script>
 </body>
