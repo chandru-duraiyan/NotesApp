@@ -3,3 +3,7 @@ node_modules/
 .claude/
 notes/
 tasks/
+
+# Personal note data lives in the vault — keep it out of git
+vault/
+folders/
