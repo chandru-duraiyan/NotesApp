@@ -1,0 +1,13 @@
+{
+  "id": "mrellqvxgqemndiaqq",
+  "title": "Queries",
+  "content": "Select * From AccrualTransactionTable Where EntityID = 5472549000146904799<div><br></div><div>Select * From InvoicePaymentTable Where InvoicePaymentID = 5472549000120697660\n</div><div><br></div><div>Select * From CustomerPaymentTable Where PaymentID = </div><div><br></div><div>Select * From InvoiceCommentsTable Where InvoiceID = 5472549000120697660 Order By CreatedTIme\n<br></div><div>Select * From CustomerCommentsTable Where OtherEntityID = 5472549000188010003 Order By CreatedTIme\n<br></div><div>Select * From ActivityLog Where ActivityID Between SAS_BEGIN_RANGE AND SAS_END_RANGE AND CreatedTime Between 1753462490000 AND 1753462499999</div><div><br></div><div></div>Select * From ActivityLog INNER JOIN ActivityLogDetails ON ActivityLog.ActivityID = ActivityLogDetails.ActivityID  Where ActivityLog.ActivityID Between SAS_BEGIN_RANGE AND SAS_END_RANGE AND CreatedTime Between 1753462490000 AND 1753462499999<div><br></div><div>Select * From CompanyProfileTable Where CompanyProfileGenID Between SAS_BEGIN_RANGE AND SAS_END_RANGE <br><div><br></div><div>Select * From GeneralLedger Where GeneralLedgerID = 8932855000000237669</div><div><br></div><div><span style=\"background-color: transparent; font-family: inherit;\">Select * From CashTransactionTable JOIN GeneralLedger ON CashTransactionTable.GeneralLedgerID = GeneralLedger.GeneralLedgerID  Where EntityID IN (3266461000001136015, 3266461000001138227)</span></div></div><div><span style=\"background-color: transparent; font-family: inherit;\"><br></span></div><div><span style=\"background-color: transparent; font-family: inherit;\">Select * From AccrualTransactionTable JOIN GeneralLedger ON AccrualTransactionTable.GeneralLedgerID = GeneralLedger.GeneralLedgerID  Where EntityID IN (3266461000001136015, 3266461000001138227)</span></div><div><span style=\"background-color: transparent; font-family: inherit;\"><br></span></div><div><span style=\"background-color: transparent; font-family: inherit;\">Select * From GLSettingsTable Where GLSettingsID Between  SAS_BEGIN_RANGE AND SAS_END_RANGE </span></div>",
+  "color": null,
+  "tag": "",
+  "folderId": "mt09nz12s9h29rfcni",
+  "starred": true,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-07-10T07:12:26.205Z",
+  "updatedAt": "2026-09-04T14:24:33.643Z"
+}

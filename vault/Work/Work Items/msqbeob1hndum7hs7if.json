@@ -1,0 +1,13 @@
+{
+  "id": "msqbeob1hndum7hs7if",
+  "title": "Payment Meta",
+  "content": "<div>Customer Payment Meta</div><div>Child : Invoice</div><div><div><br></div></div><div>Vendor Payment Meta</div><div>Child : Bill</div><div><br></div><div>Retainer Payment Meta</div><div>Child : Retainer Invoice</div><div><br></div>",
+  "color": null,
+  "tag": "",
+  "folderId": "mtmj1slfjk3luge523",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-08-12T16:39:56.558Z",
+  "updatedAt": "2026-09-04T05:47:53.206Z"
+}

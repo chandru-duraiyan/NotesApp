@@ -1,0 +1,13 @@
+{
+  "id": "msrbhd31ne7iz9gswpa",
+  "title": "SR- Draft and Approval",
+  "content": "<ol><li>POS Terminal --&gt; </li><li>Customer Lvl --&gt; Zoho Pmts --&gt; Virtual Bank Accounts --&gt; </li></ol><div><br></div><div><br></div><div>TO-DO:</div><div><ul><li>Bulk Submit/ Approval/ Reject Case Support</li><li>Final Approval Support</li><li>I18N Chages</li><li>Validation Changes</li><li>Import, Export - Status Support</li><li>List, Details Status Handling</li><li>Permission Handling - In Roles</li><li>Reports Status Handling</li><li>Client Portal Handling</li><li>Advance Search, Custom View - Staus Criteria Handling</li><li>Filter Support for Approval Status</li><li>Analytics Handling + Testing</li><li>Sales Receipts Coments Handling</li></ul><div><br></div></div><div>PRIMARY:\n<ul><li>i18N Changes</li><li>Validation Changes</li><li>Analytics Changes</li><li>Status Support in Custom View</li><li>Permission Changes</li></ul></div>",
+  "color": null,
+  "tag": "",
+  "folderId": "mtmj1slfjk3luge523",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-08-13T09:29:48.157Z",
+  "updatedAt": "2026-09-04T05:47:53.209Z"
+}

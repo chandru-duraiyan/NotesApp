@@ -1,0 +1,13 @@
+{
+  "id": "msrr32vqg5huhdemkx4",
+  "title": "Untitled",
+  "content": "💡 Here’s what you’ll learn:<div>✅ Statelessness — why scalable servers should not remember previous requests</div><div>✅ Caching — how systems trade freshness for speed using Redis, CDNs, and browser caches</div><div>✅ CAP Theorem — why distributed systems must choose between consistency and availability</div><div>✅ Message Queues — how Kafka, SQS, and async workflows make systems more resilient</div><div>✅ Databases — when to use SQL vs NoSQL and why ACID guarantees matter</div><div>✅ API Design — how REST, GraphQL, versioning, and contracts shape reliable systems</div><div><br></div>",
+  "color": null,
+  "tag": "",
+  "folderId": "ms1rkbdu7ah0f3popcv",
+  "starred": false,
+  "archived": false,
+  "trashed": false,
+  "createdAt": "2026-08-13T16:46:35.606Z",
+  "updatedAt": "2026-08-13T16:46:36.708Z"
+}
